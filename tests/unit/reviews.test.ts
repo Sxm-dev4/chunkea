@@ -116,30 +116,31 @@ describe('carrusel de reseñas', () => {
     expect(Math.sign(prev.left ?? 0)).toBe(-1);
   });
 
-  it('avanza solo cada pocos segundos y se pausa con el ratón encima', () => {
+  it('avanza solo cada pocos segundos, también con el ratón encima', () => {
     vi.useFakeTimers();
     try {
       const el = section();
       mountReviews(el, SAMPLE, photoUrl);
       const track = el.querySelector('.reviews-track') as HTMLElement;
-      Object.defineProperty(track, 'scrollWidth', { value: 1000, configurable: true });
       Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
       const scrollBy = vi.fn();
-      Object.assign(track, { scrollBy, scrollTo: vi.fn() });
-      track.scrollLeft = 300;
+      Object.assign(track, { scrollBy });
 
-      vi.advanceTimersByTime(4500);
+      vi.advanceTimersByTime(3500);
       expect(scrollBy).toHaveBeenCalledTimes(1);
 
       const enter = new Event('pointerenter');
       Object.assign(enter, { pointerType: 'mouse' });
       el.dispatchEvent(enter);
-      vi.advanceTimersByTime(20000);
-      expect(scrollBy).toHaveBeenCalledTimes(1);
-
-      el.dispatchEvent(new Event('pointerleave'));
-      vi.advanceTimersByTime(4500);
+      vi.advanceTimersByTime(3500);
       expect(scrollBy).toHaveBeenCalledTimes(2);
+
+      // Al deslizarlo con el dedo espera un rato antes de seguir solo
+      track.dispatchEvent(new Event('pointerdown'));
+      vi.advanceTimersByTime(3500);
+      expect(scrollBy).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(3500);
+      expect(scrollBy).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
     }
