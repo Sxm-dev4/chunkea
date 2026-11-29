@@ -21,9 +21,9 @@ import { memoryStorage } from '../../src/lib/storage';
 const manifest = renders as Record<string, unknown>;
 
 describe('PHONES', () => {
-  it('tiene los 30 iPhone sin repetir', () => {
-    expect(PHONES).toHaveLength(30);
-    expect(new Set(PHONES.map((p) => p.id)).size).toBe(30);
+  it('tiene los 29 iPhone (del 11 en adelante) sin repetir', () => {
+    expect(PHONES).toHaveLength(29);
+    expect(new Set(PHONES.map((p) => p.id)).size).toBe(29);
     expect(getPhone(OTHER_PHONE)).toBeUndefined();
   });
 
@@ -39,7 +39,7 @@ describe('PHONES', () => {
       const file = `src/assets/cases3d/${id}.glb`;
       expect(existsSync(file), file).toBe(true);
       const content = readFileSync(file).toString('latin1');
-      // El módulo no se exige: los de una sola lente (16e, 17e, SE) la llevan directo en la tapa
+      // El módulo no se exige: los de una sola lente (16e, 17e) la llevan directo en la tapa
       for (const part of [
         'Case_Transparente',
         'Tel_Trasera',
@@ -111,7 +111,7 @@ describe('PHONES', () => {
   it('usa un render genérico si no hay un iPhone elegido', () => {
     expect(renderIdFor(null, 'pequeno')).toBe(GENERIC_RENDER.pequeno);
     expect(renderIdFor(OTHER_PHONE, 'grande')).toBe(GENERIC_RENDER.grande);
-    expect(renderIdFor('iphone-se', 'grande')).toBe('iphone-se');
+    expect(renderIdFor('iphone-11', 'grande')).toBe('iphone-11');
     expect(getPhone(GENERIC_RENDER.pequeno)?.size).toBe('pequeno');
     expect(getPhone(GENERIC_RENDER.grande)?.size).toBe('grande');
   });

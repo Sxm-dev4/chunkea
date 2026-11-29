@@ -57,7 +57,6 @@ export const PHONES: readonly Phone[] = [
   phone('iphone-11-pro-max', 'iPhone 11 Pro Max', 'iPhone 11', 'grande'),
   phone('iphone-11-pro', 'iPhone 11 Pro', 'iPhone 11', 'pequeno'),
   phone('iphone-11', 'iPhone 11', 'iPhone 11', 'pequeno'),
-  phone('iphone-se', 'iPhone SE', 'iPhone SE', 'pequeno'),
 ];
 
 const BY_ID: ReadonlyMap<string, Phone> = new Map(PHONES.map((p) => [p.id, p]));

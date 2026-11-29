@@ -320,20 +320,5 @@
       { "id": "blanco", "name": "Blanco", "back": "#f9f6ef", "frame": "#e3e4e5" },
       { "id": "negro", "name": "Negro", "back": "#1f2020", "frame": "#2a2b2d" }
     ]
-  },
-  "iphone-se": {
-    "edge": "round",
-    "frame": "aluminio",
-    "back": "brillante",
-    "moduleFinish": "brillante",
-    "module": "se",
-    "front": "home",
-    "bezel": 3.4,
-    "port": "lightning",
-    "colors": [
-      { "id": "blanco-estrella", "name": "Blanco estrella", "back": "#faf6f2", "frame": "#eeeae4" },
-      { "id": "medianoche", "name": "Medianoche", "back": "#232a31", "frame": "#2a3038" },
-      { "id": "rojo", "name": "Rojo", "back": "#bf0013", "frame": "#c41727" }
-    ]
   }
 }

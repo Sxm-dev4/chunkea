@@ -9,63 +9,46 @@ export function mountReviews(
   const track = section.querySelector<HTMLElement>('.reviews-track');
   if (!track || reviews.length === 0) return;
 
-  track.replaceChildren(
-    ...reviews.map((review, i) => {
-      const card = document.createElement('figure');
-      card.className = 'review';
-      card.setAttribute('role', 'group');
-      card.setAttribute('aria-roledescription', 'reseña');
-      card.setAttribute('aria-label', `${i + 1} de ${reviews.length}`);
+  const cards = reviews.map((review, i) => reviewCard(review, i, reviews.length, photoUrl));
+  // Loop infinito: una copia de las reseñas a cada lado de las de verdad. Cuando el
+  // carrusel se detiene sobre una copia, salta sin animación a la misma reseña original,
+  // así se puede seguir deslizando (con el dedo o las flechas) para siempre.
+  const copy = (): HTMLElement[] =>
+    cards.map((card) => {
+      const clone = card.cloneNode(true) as HTMLElement;
+      clone.classList.add('is-clone');
+      clone.setAttribute('aria-hidden', 'true');
+      clone.removeAttribute('aria-label');
+      clone.inert = true;
+      return clone;
+    });
+  const before = copy();
+  const after = copy();
+  track.replaceChildren(...before, ...cards, ...after);
+  section.hidden = false;
 
-      const src = photoUrl(review.photo);
-      if (src) {
-        const img = document.createElement('img');
-        img.className = 'review-photo';
-        img.src = src;
-        img.alt = review.name ? `Forro de ${review.name}` : 'Forro de un cliente';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.width = 400;
-        img.height = 400;
-        card.append(img);
-      }
+  // Ancho de una vuelta completa (de la primera original a su copia de después)
+  const period = (): number => (after[0]?.offsetLeft ?? 0) - (cards[0]?.offsetLeft ?? 0);
+  const recenter = (): void => {
+    const p = period();
+    if (p <= 0) return;
+    if (track.scrollLeft < p * 0.5) track.scrollLeft += p;
+    else if (track.scrollLeft >= p * 1.5) track.scrollLeft -= p;
+  };
+  // Empieza en la primera reseña original
+  track.scrollLeft += period();
 
-      const quote = document.createElement('blockquote');
-      quote.className = 'review-text';
-      quote.textContent = review.text;
+  let settle: number | undefined;
+  track.addEventListener('scroll', () => {
+    window.clearTimeout(settle);
+    settle = window.setTimeout(recenter, 140);
+  });
 
-      const caption = document.createElement('figcaption');
-      caption.className = 'review-name';
-      caption.textContent = review.name ?? '';
-      if (review.source) {
-        const source = document.createElement('span');
-        source.className = 'review-source';
-        source.textContent = review.source;
-        caption.append(source);
-      }
-
-      card.append(quote, caption);
-      return card;
-    }),
-  );
-
-  // Flechas: avanzan una tarjeta (el desplazamiento con el dedo lo da el scroll-snap).
-  // En loop: después de la última vuelve a la primera, y antes de la primera va a la última.
+  // Flechas: avanzan una tarjeta (el desplazamiento con el dedo lo da el scroll-snap)
   const step = (direction: 1 | -1): void => {
-    const max = track.scrollWidth - track.clientWidth;
-    const edge = 4;
-    if (direction === 1 && track.scrollLeft >= max - edge) {
-      track.scrollTo({ left: 0, behavior: 'smooth' });
-      return;
-    }
-    if (direction === -1 && track.scrollLeft <= edge) {
-      track.scrollTo({ left: max, behavior: 'smooth' });
-      return;
-    }
-    const card = track.querySelector<HTMLElement>('.review');
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     track.scrollBy({
-      left: direction * ((card?.offsetWidth ?? track.clientWidth) + gap),
+      left: direction * ((cards[0]?.offsetWidth || track.clientWidth) + gap),
       behavior: 'smooth',
     });
   };
@@ -79,12 +62,52 @@ export function mountReviews(
     step(1);
     autoplay.restart();
   });
+}
 
-  section.hidden = false;
+function reviewCard(
+  review: Review,
+  i: number,
+  total: number,
+  photoUrl: (file: string | undefined) => string,
+): HTMLElement {
+  const card = document.createElement('figure');
+  card.className = 'review';
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-roledescription', 'reseña');
+  card.setAttribute('aria-label', `${i + 1} de ${total}`);
+
+  const src = photoUrl(review.photo);
+  if (src) {
+    const img = document.createElement('img');
+    img.className = 'review-photo';
+    img.src = src;
+    img.alt = review.name ? `Forro de ${review.name}` : 'Forro de un cliente';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 400;
+    img.height = 400;
+    card.append(img);
+  }
+
+  const quote = document.createElement('blockquote');
+  quote.className = 'review-text';
+  quote.textContent = review.text;
+
+  const caption = document.createElement('figcaption');
+  caption.className = 'review-name';
+  caption.textContent = review.name ?? '';
+  if (review.source) {
+    const source = document.createElement('span');
+    source.className = 'review-source';
+    source.textContent = review.source;
+    caption.append(source);
+  }
+
+  card.append(quote, caption);
+  return card;
 }
 
 const AUTOPLAY_MS = 4500;
-
 /**
  * Pasa solo a la siguiente reseña cada pocos segundos. Se detiene mientras la persona
  * lo toca, pasa el ratón o el foco por encima, cuando la sección no está a la vista o

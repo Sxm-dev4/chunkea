@@ -35,8 +35,12 @@ describe('carrusel de reseñas', () => {
     const el = section();
     mountReviews(el, SAMPLE, photoUrl);
     expect(el.hidden).toBe(false);
-    const cards = el.querySelectorAll('.review');
+    const cards = el.querySelectorAll('.review:not(.is-clone)');
     expect(cards).toHaveLength(2);
+    // una copia a cada lado para el loop, ocultas para lectores de pantalla y teclado
+    const clones = el.querySelectorAll<HTMLElement>('.review.is-clone');
+    expect(clones).toHaveLength(4);
+    expect([...clones].every((c) => c.getAttribute('aria-hidden') === 'true' && c.inert)).toBe(true);
     expect(cards[0]?.getAttribute('aria-label')).toBe('1 de 2');
     expect(cards[0]?.querySelector('img')?.getAttribute('src')).toBe('/fotos/a.webp');
     expect(cards[0]?.querySelector('.review-source')?.textContent).toBe('Instagram');
@@ -53,27 +57,63 @@ describe('carrusel de reseñas', () => {
     expect(el.querySelector('img')?.getAttribute('alt')).toBe('Forro de un cliente');
   });
 
-  it('las flechas dan la vuelta: de la última a la primera y al revés', () => {
+  it('es un loop: al detenerse sobre una copia salta a la reseña original', () => {
+    vi.useFakeTimers();
+    try {
+      const el = section();
+      // Cada tarjeta mide 300px: copias en 0–600, originales en 600–1200, copias en 1200–1800
+      const offsets = new WeakMap<Element, number>();
+      const proto = HTMLElement.prototype;
+      const original = Object.getOwnPropertyDescriptor(proto, 'offsetLeft');
+      Object.defineProperty(proto, 'offsetLeft', {
+        configurable: true,
+        get(this: HTMLElement) {
+          return offsets.get(this) ?? 0;
+        },
+      });
+      try {
+        const track = el.querySelector('.reviews-track') as HTMLElement;
+        const observer = new MutationObserver(() => {
+          [...track.children].forEach((c, i) => offsets.set(c, i * 300));
+        });
+        observer.observe(track, { childList: true });
+        mountReviews(el, SAMPLE, photoUrl);
+        observer.disconnect();
+        [...track.children].forEach((c, i) => offsets.set(c, i * 300));
+        track.scrollLeft = 600; // jsdom no aplica el salto inicial; lo fijamos
+
+        // Pasó la última original y quedó sobre la copia de la primera
+        track.scrollLeft = 1200;
+        track.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(200);
+        expect(track.scrollLeft).toBe(600);
+
+        // Retrocedió antes de la primera y quedó sobre la copia de la última
+        track.scrollLeft = 290;
+        track.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(200);
+        expect(track.scrollLeft).toBe(890);
+      } finally {
+        if (original) Object.defineProperty(proto, 'offsetLeft', original);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('las flechas avanzan y retroceden una tarjeta', () => {
     const el = section();
     mountReviews(el, SAMPLE, photoUrl);
     const track = el.querySelector('.reviews-track') as HTMLElement;
-    Object.defineProperty(track, 'scrollWidth', { value: 1000, configurable: true });
     Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
-    const scrollTo = vi.fn();
     const scrollBy = vi.fn();
-    Object.assign(track, { scrollTo, scrollBy });
-
-    track.scrollLeft = 700; // al final
+    Object.assign(track, { scrollBy });
     el.querySelector<HTMLElement>('[data-review-next]')?.click();
-    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' });
-
-    track.scrollLeft = 0; // al principio
     el.querySelector<HTMLElement>('[data-review-prev]')?.click();
-    expect(scrollTo).toHaveBeenLastCalledWith({ left: 700, behavior: 'smooth' });
-
-    track.scrollLeft = 300; // en medio: avanza una tarjeta
-    el.querySelector<HTMLElement>('[data-review-next]')?.click();
-    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollBy).toHaveBeenCalledTimes(2);
+    const [[next], [prev]] = scrollBy.mock.calls as [[ScrollToOptions], [ScrollToOptions]];
+    expect(Math.sign(next.left ?? 0)).toBe(1);
+    expect(Math.sign(prev.left ?? 0)).toBe(-1);
   });
 
   it('avanza solo cada pocos segundos y se pausa con el ratón encima', () => {
