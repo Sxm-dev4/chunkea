@@ -408,8 +408,8 @@
     "h": 138
   },
   "color-hongo": {
-    "w": 68,
-    "h": 103
+    "w": 79,
+    "h": 90
   },
   "color-carita-feliz": {
     "w": 82,
@@ -524,8 +524,8 @@
     "h": 102
   },
   "color-pintura": {
-    "w": 107,
-    "h": 151
+    "w": 137,
+    "h": 118
   },
   "color-aji": {
     "w": 175,
@@ -554,5 +554,57 @@
   "color-taza-cafe": {
     "w": 209,
     "h": 159
+  },
+  "oro-corazon-ojo-negro": {
+    "w": 92,
+    "h": 128
+  },
+  "oro-medalla-ojo": {
+    "w": 113,
+    "h": 142
+  },
+  "oro-corazon-llamas": {
+    "w": 119,
+    "h": 182
+  },
+  "plata-corazon-destello-liso": {
+    "w": 162,
+    "h": 146
+  },
+  "plata-perrito": {
+    "w": 80,
+    "h": 87
+  },
+  "color-perrito-rosado": {
+    "w": 78,
+    "h": 89
+  },
+  "color-conejito-lila": {
+    "w": 82,
+    "h": 147
+  },
+  "color-corazon-rosado": {
+    "w": 117,
+    "h": 86
+  },
+  "color-letra-c": {
+    "w": 81,
+    "h": 89
+  },
+  "color-dona": {
+    "w": 103,
+    "h": 104
+  },
+  "color-cartas": {
+    "w": 121,
+    "h": 130
+  },
+  "color-arcoiris": {
+    "w": 166,
+    "h": 99
+  },
+  "color-flor-rosada": {
+    "w": 114,
+    "h": 116
   }
 }

@@ -2,13 +2,18 @@
  * Reemplaza la foto de chunkis ya existentes con fotos sueltas (una pieza por foto),
  * con el mismo formato que scripts/extract-chunkis.mjs: fondo transparente, recorte justo y WebP.
  *
- * Uso: npm run chunkis:import -- <foto>=<id> [<foto>=<id> ...]
+ * Uso: npm run chunkis:import -- <foto>=<id>[@<tamaño>] [<foto>=<id>[@<tamaño>] ...]
  *   ej. npm run chunkis:import -- "Fotos/IMG_8305.PNG=oro-sagrado-corazon"
+ *       npm run chunkis:import -- "Fotos/IMG_8333.PNG=color-corazon-rosado@color-corazon-rojo"
  *
  * La foto puede traer el fondo ya transparente (recorte del iPhone) o un fondo blanco liso.
- * La escala sale de src/data/chunkiPhotos.json (las fotos del catálogo están a escala): se
- * conserva el área del chunki y se toma la proporción de la foto nueva, así no cambia ni su
- * tamaño sobre el forro ni si cuenta como grande o pequeño.
+ * Las fotos sueltas no están a escala entre sí; las del catálogo sí (src/data/chunkiPhotos.json).
+ * Por eso el tamaño sale del catálogo: se conserva el área y se toma la proporción de la foto
+ * nueva, así no cambia ni el tamaño sobre el forro ni si cuenta como grande o pequeño.
+ * - Si el chunki ya existe, se usa su propia área.
+ * - Si es nuevo, @<tamaño> dice cuál: el id de un chunki parecido (misma área que él) o un número
+ *   (raíz de ancho × alto en pixels del catálogo; por debajo de 130 cuenta como pequeño).
+ *   Después hay que agregarlo a CHUNKIS en src/data/chunkis.ts.
  *
  * Ojo: extract-chunkis.mjs vuelve a escribir todas las fotos y chunkiPhotos.json desde el
  * catálogo; si se vuelve a correr, hay que volver a correr este script después.
@@ -39,15 +44,31 @@ const manifestPath = join(root, 'src/data/chunkiPhotos.json');
 
 const pairs = process.argv.slice(2).map((arg) => {
   const at = arg.lastIndexOf('=');
-  if (at < 1) throw new Error(`Formato esperado <foto>=<id>, llegó: ${arg}`);
-  return { file: arg.slice(0, at), id: arg.slice(at + 1) };
+  if (at < 1) throw new Error(`Formato esperado <foto>=<id>[@<tamaño>], llegó: ${arg}`);
+  const [id, size] = arg.slice(at + 1).split('@');
+  return { file: arg.slice(0, at), id, size };
 });
 if (!pairs.length) {
-  console.error('Uso: npm run chunkis:import -- <foto>=<id> [<foto>=<id> ...]');
+  console.error('Uso: npm run chunkis:import -- <foto>=<id>[@<tamaño>] [<foto>=<id>[@<tamaño>] ...]');
   process.exit(1);
 }
 
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+
+/** Área en pixels del catálogo: la del chunki si ya existe, si no la que dice @<tamaño>. */
+function catalogArea(id, size) {
+  const reference = size ?? id;
+  if (/^\d+(\.\d+)?$/.test(reference)) return Number(reference) ** 2;
+  const photo = manifest[reference]?.piece ?? manifest[reference];
+  if (!photo) {
+    throw new Error(
+      size
+        ? `${size} no está en chunkiPhotos.json`
+        : `${id} es nuevo: di su tamaño con <foto>=${id}@<id parecido o número>`,
+    );
+  }
+  return photo.w * photo.h;
+}
 
 /** Componentes conexas (4 vecinos) de una máscara: etiqueta por pixel y área/borde de cada una. */
 function components(mask, width, height) {
@@ -169,10 +190,10 @@ function alphaFromWhite(data, width, height) {
   return alpha;
 }
 
-for (const { file, id } of pairs) {
+for (const { file, id, size: sizeArg } of pairs) {
   const old = manifest[id];
-  if (!old) throw new Error(`${id} no está en chunkiPhotos.json`);
-  if (old.piece) throw new Error(`${id} es un grupo de piezas: este script sólo maneja fotos de una pieza`);
+  const area = catalogArea(id, old ? undefined : sizeArg);
+  if (old?.piece) throw new Error(`${id} es un grupo de piezas: este script sólo maneja fotos de una pieza`);
 
   const { data, info } = await sharp(file).rotate().ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height } = info;
@@ -234,7 +255,7 @@ for (const { file, id } of pairs) {
 
   // Misma área que en el catálogo (a escala) con la proporción de la foto nueva
   const ratio = h / w;
-  const catalogW = Math.max(1, Math.round(Math.sqrt((old.w * old.h) / ratio)));
+  const catalogW = Math.max(1, Math.round(Math.sqrt(area / ratio)));
   const catalogH = Math.max(1, Math.round(catalogW * ratio));
   const scale = Math.min(1, MAX_SIDE / Math.max(catalogW, catalogH));
   await sharp(out, { raw: { width: w, height: h, channels: 4 } })
@@ -248,7 +269,8 @@ for (const { file, id } of pairs) {
 
   manifest[id] = { w: catalogW, h: catalogH };
   console.log(
-    `${id.padEnd(28)} ${transparent ? 'transparente' : 'fondo blanco'}  ${old.w}x${old.h} -> ${catalogW}x${catalogH}`,
+    `${id.padEnd(28)} ${transparent ? 'transparente' : 'fondo blanco'}  foto ${w}x${h}  ` +
+      `${old ? `${old.w}x${old.h}` : `nuevo (${sizeArg})`} -> ${catalogW}x${catalogH}`,
   );
 }
 
