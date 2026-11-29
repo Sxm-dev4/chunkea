@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import logoSvg from '../../assets/brand/chunkea-logo.svg?raw';
+import { fetchModel } from './modelFiles';
 import {
   phoneColor,
   phoneLook,
@@ -30,12 +31,6 @@ export interface PhoneModel {
 /** Los modelos vienen en metros; la escena trabaja con un celular de unas 1.6 unidades de alto. */
 const MODEL_SCALE = 10;
 const CHARM_REST_OFFSET = 0.002;
-
-const modelUrls = import.meta.glob<string>('../../assets/cases3d/*.glb', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
 
 /** Color lineal, igual al que usa el material en Blender. */
 const linear = (r: number, g: number, b: number): THREE.Color => new THREE.Color().setRGB(r, g, b);
@@ -363,13 +358,13 @@ function buildPhone(scene: THREE.Group, renderId: string): PhoneModel {
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<PhoneModel>>();
 
-/** Carga una sola vez el modelo de un celular (se descarga al pedirlo). */
+/** Carga una sola vez el modelo de un celular (se descarga al pedirlo, si no se precargó). */
 export function loadPhone(renderId: string): Promise<PhoneModel> {
   const cached = cache.get(renderId);
   if (cached) return cached;
-  const url = modelUrls[`../../assets/cases3d/${renderId}.glb`];
-  if (!url) return Promise.reject(new Error(`No hay modelo 3D para ${renderId}`));
-  const loading = loader.loadAsync(url).then((gltf) => buildPhone(gltf.scene, renderId));
+  const loading = fetchModel(renderId)
+    .then((data) => loader.parseAsync(data, ''))
+    .then((gltf) => buildPhone(gltf.scene, renderId));
   cache.set(renderId, loading);
   // Si falla la descarga, se puede volver a intentar
   loading.catch(() => cache.delete(renderId));
