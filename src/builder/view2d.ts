@@ -36,7 +36,9 @@ export function mountView2D(store: BuilderStore, els: View2DElements): { bump():
       return;
     }
     renderedSrc = src;
-    const image = createCaseImage(renderId, alt, true, state.phoneColor);
+    // La primera foto está más abajo en la página: no compite con la del inicio. Las
+    // siguientes (cuando se elige otro celular o color) sí van con prioridad
+    const image = createCaseImage(renderId, alt, !!els.art.firstChild, state.phoneColor);
     currentImage = image;
     const show = (): void => {
       if (renderedSrc !== src) return; // ya eligió otro modelo o color mientras cargaba
