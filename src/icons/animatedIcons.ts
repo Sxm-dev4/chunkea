@@ -44,11 +44,17 @@ const iconLoaders = import.meta.glob<LottieData>('../assets/icons/*.json', { imp
 const loaderFor = (name: string): (() => Promise<LottieData>) | undefined =>
   iconLoaders[`../assets/icons/${name}.json`];
 
+/** La página terminó de cargar: Lottie no le quita ancho de banda a la foto del inicio. */
+const pageLoaded = (): Promise<void> =>
+  document.readyState === 'complete'
+    ? Promise.resolve()
+    : new Promise((resolve) => window.addEventListener('load', () => resolve(), { once: true }));
+
 let lottiePromise: Promise<LottiePlayer> | null = null;
 const loadLottie = (): Promise<LottiePlayer> =>
-  (lottiePromise ??= import('lottie-web/build/player/lottie_light').then(
-    (m) => (m as unknown as { default: LottiePlayer }).default,
-  ));
+  (lottiePromise ??= pageLoaded()
+    .then(() => import('lottie-web/build/player/lottie_light'))
+    .then((m) => (m as unknown as { default: LottiePlayer }).default));
 
 const hexToRgb = (hex: string): [number, number, number] => [
   parseInt(hex.slice(1, 3), 16) / 255,

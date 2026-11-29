@@ -20,7 +20,10 @@ export function replayClass(el: Element, className: string): void {
 export const supportsWebGL = (): boolean => {
   try {
     const canvas = document.createElement('canvas');
-    return !!(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    // Se libera enseguida: los navegadores limitan cuántos contextos puede haber abiertos
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }

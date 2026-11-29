@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { touchesCamera } from '../../src/builder/placement';
 import { createBuilderStore } from '../../src/builder/store';
@@ -36,9 +37,9 @@ describe('PHONES', () => {
 
   it('cada modelo 3D trae el forro, el celular y sus lentes', () => {
     for (const { id } of PHONES) {
-      const file = `src/assets/cases3d/${id}.glb`;
+      const file = `src/assets/cases3d/${id}.glb.gz`;
       expect(existsSync(file), file).toBe(true);
-      const content = readFileSync(file).toString('latin1');
+      const content = gunzipSync(readFileSync(file)).toString('latin1');
       // El módulo no se exige: los de una sola lente (16e, 17e) la llevan directo en la tapa
       for (const part of [
         'Case_Transparente',
