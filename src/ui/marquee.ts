@@ -1,4 +1,5 @@
-const SPEED_PX_PER_SECOND = 70;
+/** Velocidad de la cinta; el carrusel de reseñas usa la misma. */
+export const SPEED_PX_PER_SECOND = 70;
 
 /**
  * Cinta animada sin saltos: mide el grupo ya dibujado (con las fuentes cargadas),
