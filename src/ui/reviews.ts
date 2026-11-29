@@ -107,11 +107,12 @@ function reviewCard(
   return card;
 }
 
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 3500;
 /**
- * Pasa solo a la siguiente reseña cada pocos segundos. Se detiene mientras la persona
- * lo toca, pasa el ratón o el foco por encima, cuando la sección no está a la vista o
- * la pestaña está oculta, y no arranca si pidió reducir el movimiento.
+ * Pasa solo a la siguiente reseña cada pocos segundos, también con el ratón encima.
+ * Se detiene un rato cuando la persona lo desliza o usa las flechas, mientras navega con
+ * el teclado por las reseñas, cuando la sección no está a la vista o la pestaña está
+ * oculta, y no arranca si pidió reducir el movimiento.
  */
 function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => void): { restart: () => void } {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -120,7 +121,6 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
 
   let timer: number | undefined;
   let visible = typeof IntersectionObserver === 'undefined';
-  let hovered = false;
   let focused = false;
   let touchedUntil = 0;
 
@@ -133,7 +133,7 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
     next();
   };
   const sync = (): void => {
-    const run = visible && !hovered && !focused && !document.hidden;
+    const run = visible && !focused && !document.hidden;
     if (run && timer === undefined) timer = window.setInterval(tick, AUTOPLAY_MS);
     if (!run) stop();
   };
@@ -142,16 +142,6 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
     sync();
   };
 
-  section.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse') {
-      hovered = true;
-      sync();
-    }
-  });
-  section.addEventListener('pointerleave', () => {
-    hovered = false;
-    sync();
-  });
   // Sólo el foco con teclado lo pausa (un toque en las flechas no debe dejarlo quieto)
   section.addEventListener('focusin', (e) => {
     if (!(e.target instanceof Element) || !e.target.matches(':focus-visible')) return;
@@ -177,7 +167,7 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
         visible = entry?.isIntersecting ?? false;
         sync();
       },
-      { threshold: 0.4 },
+      { threshold: 0.25 },
     ).observe(section);
   }
 
