@@ -17,7 +17,12 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+/* Sin barra: se desliza con el dedo y avanza solo */
+.reviews-track::-webkit-scrollbar {
+  display: none;
 }
 
 .reviews-track:focus-visible {
@@ -80,31 +85,4 @@
   color: var(--tinta);
   background: var(--amarillo);
   border-radius: 99px;
-}
-
-.reviews-nav {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.reviews-arrow {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--tinta);
-  cursor: pointer;
-  background: #fff;
-  border: 2px solid var(--tinta);
-  border-radius: 50%;
-  box-shadow: 2px 2px 0 var(--tinta);
-}
-
-.reviews-arrow:hover {
-  background: var(--amarillo);
 }

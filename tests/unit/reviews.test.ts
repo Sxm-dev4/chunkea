@@ -14,7 +14,6 @@ function section(): HTMLElement {
   document.body.innerHTML = `
     <section id="resenas" hidden>
       <div class="reviews-track"></div>
-      <button data-review-prev></button><button data-review-next></button>
     </section>`;
   return document.getElementById('resenas') as HTMLElement;
 }
@@ -101,21 +100,6 @@ describe('carrusel de reseñas', () => {
     }
   });
 
-  it('las flechas avanzan y retroceden una tarjeta', () => {
-    const el = section();
-    mountReviews(el, SAMPLE, photoUrl);
-    const track = el.querySelector('.reviews-track') as HTMLElement;
-    Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
-    const scrollBy = vi.fn();
-    Object.assign(track, { scrollBy });
-    el.querySelector<HTMLElement>('[data-review-next]')?.click();
-    el.querySelector<HTMLElement>('[data-review-prev]')?.click();
-    expect(scrollBy).toHaveBeenCalledTimes(2);
-    const [[next], [prev]] = scrollBy.mock.calls as [[ScrollToOptions], [ScrollToOptions]];
-    expect(Math.sign(next.left ?? 0)).toBe(1);
-    expect(Math.sign(prev.left ?? 0)).toBe(-1);
-  });
-
   it('avanza solo cada pocos segundos, también con el ratón encima', () => {
     vi.useFakeTimers();
     try {
@@ -126,20 +110,20 @@ describe('carrusel de reseñas', () => {
       const scrollBy = vi.fn();
       Object.assign(track, { scrollBy });
 
-      vi.advanceTimersByTime(3500);
+      vi.advanceTimersByTime(2500);
       expect(scrollBy).toHaveBeenCalledTimes(1);
 
       const enter = new Event('pointerenter');
       Object.assign(enter, { pointerType: 'mouse' });
       el.dispatchEvent(enter);
-      vi.advanceTimersByTime(3500);
+      vi.advanceTimersByTime(2500);
       expect(scrollBy).toHaveBeenCalledTimes(2);
 
       // Al deslizarlo con el dedo espera un rato antes de seguir solo
       track.dispatchEvent(new Event('pointerdown'));
-      vi.advanceTimersByTime(3500);
+      vi.advanceTimersByTime(2500);
       expect(scrollBy).toHaveBeenCalledTimes(2);
-      vi.advanceTimersByTime(3500);
+      vi.advanceTimersByTime(2500);
       expect(scrollBy).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
