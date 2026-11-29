@@ -58,6 +58,8 @@ export async function mountScene(
   renderer.transmissionResolutionScale = 0.75; // el plástico es lo más costoso de dibujar
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Revisar errores de los shaders obliga a esperar cada compilación: sólo en desarrollo
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const canvas = renderer.domElement;
   canvas.className = 'stage-3d';
   canvas.setAttribute('role', 'img');
@@ -472,6 +474,8 @@ export async function mountScene(
   setPhone(firstPhone, firstRender);
   resize();
   sync(store.getState(), false);
+  // Los shaders se compilan en paralelo (KHR_parallel_shader_compile) sin congelar la página
+  await renderer.compileAsync(scene, camera).catch(() => undefined);
   frame(performance.now());
   requestAnimationFrame(tick);
 
