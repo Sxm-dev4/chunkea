@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Review } from '../../src/data/reviews';
 import { mountReviews } from '../../src/ui/reviews';
 
@@ -51,6 +51,58 @@ describe('carrusel de reseñas', () => {
     mountReviews(el, [{ text: 'Texto de prueba', photo: 'a.webp', source: 'WhatsApp' }], photoUrl);
     expect(el.querySelector('.review-name')?.textContent).toBe('WhatsApp');
     expect(el.querySelector('img')?.getAttribute('alt')).toBe('Forro de un cliente');
+  });
+
+  it('las flechas dan la vuelta: de la última a la primera y al revés', () => {
+    const el = section();
+    mountReviews(el, SAMPLE, photoUrl);
+    const track = el.querySelector('.reviews-track') as HTMLElement;
+    Object.defineProperty(track, 'scrollWidth', { value: 1000, configurable: true });
+    Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
+    const scrollTo = vi.fn();
+    const scrollBy = vi.fn();
+    Object.assign(track, { scrollTo, scrollBy });
+
+    track.scrollLeft = 700; // al final
+    el.querySelector<HTMLElement>('[data-review-next]')?.click();
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, behavior: 'smooth' });
+
+    track.scrollLeft = 0; // al principio
+    el.querySelector<HTMLElement>('[data-review-prev]')?.click();
+    expect(scrollTo).toHaveBeenLastCalledWith({ left: 700, behavior: 'smooth' });
+
+    track.scrollLeft = 300; // en medio: avanza una tarjeta
+    el.querySelector<HTMLElement>('[data-review-next]')?.click();
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+  });
+
+  it('avanza solo cada pocos segundos y se pausa con el ratón encima', () => {
+    vi.useFakeTimers();
+    try {
+      const el = section();
+      mountReviews(el, SAMPLE, photoUrl);
+      const track = el.querySelector('.reviews-track') as HTMLElement;
+      Object.defineProperty(track, 'scrollWidth', { value: 1000, configurable: true });
+      Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
+      const scrollBy = vi.fn();
+      Object.assign(track, { scrollBy, scrollTo: vi.fn() });
+      track.scrollLeft = 300;
+
+      vi.advanceTimersByTime(4500);
+      expect(scrollBy).toHaveBeenCalledTimes(1);
+
+      const enter = new Event('pointerenter');
+      Object.assign(enter, { pointerType: 'mouse' });
+      el.dispatchEvent(enter);
+      vi.advanceTimersByTime(20000);
+      expect(scrollBy).toHaveBeenCalledTimes(1);
+
+      el.dispatchEvent(new Event('pointerleave'));
+      vi.advanceTimersByTime(4500);
+      expect(scrollBy).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('el texto se pone como texto, no como HTML', () => {
