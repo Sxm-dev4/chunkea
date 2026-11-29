@@ -85,7 +85,7 @@ p {
 
 ::selection {
   color: var(--tinta);
-  background: var(--lima);
+  background: var(--amarillo);
 }
 
 .skip {

@@ -33,7 +33,8 @@ const COLORES: Extra = { note: 'color' };
 
 /**
  * Catálogo de chunkis, en el mismo orden del catálogo de Chunkea.
- * Las fotos salen de scripts/extract-chunkis.mjs (src/assets/chunkis/<id>.webp).
+ * Las fotos salen de scripts/extract-chunkis.mjs (src/assets/chunkis/<id>.webp); las que se
+ * reemplazaron con fotos sueltas, de scripts/import-chunki-photos.mjs.
  * Para marcar uno como agotado agrega `AGOTADO`; para quitarlo de agotado, bórralo.
  */
 export const CHUNKIS: readonly Chunki[] = [
@@ -81,6 +82,8 @@ export const CHUNKIS: readonly Chunki[] = [
   plata('elefante', 'Elefante'),
   plata('ancla-mini', 'Ancla mini'),
   plata('corazon-pellet', 'Corazón pellet'),
+  plata('corazon-destello-liso', 'Corazón destello liso'),
+  plata('perrito', 'Perrito globo'),
 
   // Dorados
   oro('mini-cora-rojo', 'Mini cora rojo'),
@@ -128,6 +131,9 @@ export const CHUNKIS: readonly Chunki[] = [
   oro('cora-mini-negro', 'Cora mini negro'),
   oro('cora-globo', 'Cora globo'),
   oro('corazones-mini', 'Corazones mini'),
+  oro('corazon-ojo-negro', 'Corazón ojo plano negro'),
+  oro('medalla-ojo', 'Medalla ojo'),
+  oro('corazon-llamas', 'Corazón con llamas'),
 
   // Coloridos
   color('pan-salsa', 'Pan con salsa'),
@@ -174,6 +180,14 @@ export const CHUNKIS: readonly Chunki[] = [
   color('cutie-blanco', 'Cutie blanco'),
   color('cutie-rosado', 'Cutie rosado'),
   color('taza-cafe', 'Taza de café', COLORES),
+  color('perrito-rosado', 'Perrito rosado'),
+  color('conejito-lila', 'Conejito lila'),
+  color('corazon-rosado', 'Corazón rosado'),
+  color('letra-c', 'Letra C'),
+  color('dona', 'Dona'),
+  color('cartas', 'Cartas'),
+  color('arcoiris', 'Arcoíris'),
+  color('flor-rosada', 'Flor rosada'),
 ];
 
 const BY_ID: ReadonlyMap<string, Chunki> = new Map(CHUNKIS.map((c) => [c.id, c]));

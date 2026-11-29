@@ -80,7 +80,7 @@ function screenTexture(front: PhoneFront): THREE.CanvasTexture {
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     ctx.font = '600 46px Jost, sans-serif';
     ctx.fillText('9:41', W / 2, front === 'home' ? 150 : 190);
-    drawLogo(ctx, W / 2, 520, 400, '#D8F179');
+    drawLogo(ctx, W / 2, 520, 400, '#FFCB47');
     ctx.fillStyle = '#fff';
     ctx.font = '600 38px Jost, sans-serif';
     ctx.fillText('Let’s fun.', W / 2, 640);

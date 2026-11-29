@@ -4,8 +4,8 @@
     "h": 163
   },
   "plata-corazon-ojo-rosa": {
-    "w": 125,
-    "h": 163
+    "w": 123,
+    "h": 165
   },
   "plata-corazon-plano-mini": {
     "w": 46,
@@ -17,11 +17,11 @@
   },
   "plata-corazon-3d": {
     "w": 61,
-    "h": 89
+    "h": 88
   },
   "plata-cara-hindu": {
     "w": 45,
-    "h": 74
+    "h": 73
   },
   "plata-soles": {
     "w": 78,
@@ -56,8 +56,8 @@
     "h": 193
   },
   "plata-corazon-cruz": {
-    "w": 119,
-    "h": 145
+    "w": 118,
+    "h": 146
   },
   "plata-corazon-rey": {
     "w": 114,
@@ -96,16 +96,16 @@
     "h": 80
   },
   "plata-reina-roja": {
-    "w": 131,
-    "h": 127
+    "w": 130,
+    "h": 128
   },
   "plata-corazon-puas": {
-    "w": 179,
-    "h": 199
+    "w": 180,
+    "h": 198
   },
   "plata-arcoiris": {
-    "w": 148,
-    "h": 112
+    "w": 149,
+    "h": 111
   },
   "plata-cereza": {
     "w": 49,
@@ -137,11 +137,11 @@
   },
   "plata-corazon-coronita": {
     "w": 114,
-    "h": 167
+    "h": 166
   },
   "plata-leopardo": {
-    "w": 120,
-    "h": 78
+    "w": 119,
+    "h": 79
   },
   "plata-corazon-cupido": {
     "w": 115,
@@ -149,7 +149,7 @@
   },
   "plata-liston": {
     "w": 74,
-    "h": 94
+    "h": 93
   },
   "plata-rey-manzanita": {
     "w": 59,
@@ -188,7 +188,7 @@
     "h": 135
   },
   "oro-sagrado-corazon": {
-    "w": 141,
+    "w": 140,
     "h": 199
   },
   "oro-corazon-estrella": {
@@ -224,8 +224,8 @@
     "h": 159
   },
   "oro-estrella-fugaz": {
-    "w": 88,
-    "h": 146
+    "w": 152,
+    "h": 85
   },
   "oro-om": {
     "w": 120,
@@ -256,7 +256,7 @@
     "h": 130
   },
   "oro-rostro-sol-luna": {
-    "w": 123,
+    "w": 124,
     "h": 142
   },
   "oro-cupido": {
@@ -288,8 +288,8 @@
     "h": 53
   },
   "oro-avion": {
-    "w": 130,
-    "h": 141
+    "w": 145,
+    "h": 126
   },
   "oro-ancla": {
     "w": 67,
@@ -316,12 +316,12 @@
     "h": 151
   },
   "oro-ojo-corazon": {
-    "w": 115,
+    "w": 116,
     "h": 121
   },
   "oro-ojo-pestanas": {
-    "w": 147,
-    "h": 122
+    "w": 146,
+    "h": 124
   },
   "oro-virgen-negra": {
     "w": 125,
@@ -332,7 +332,7 @@
     "h": 170
   },
   "oro-cerezas": {
-    "w": 60,
+    "w": 59,
     "h": 68
   },
   "oro-ojo-gota-mini": {
@@ -392,8 +392,8 @@
     "h": 85
   },
   "color-corazon-rojo": {
-    "w": 135,
-    "h": 119
+    "w": 133,
+    "h": 120
   },
   "color-coca-cola-lata": {
     "w": 86,
@@ -408,8 +408,8 @@
     "h": 138
   },
   "color-hongo": {
-    "w": 68,
-    "h": 103
+    "w": 79,
+    "h": 90
   },
   "color-carita-feliz": {
     "w": 82,
@@ -524,8 +524,8 @@
     "h": 102
   },
   "color-pintura": {
-    "w": 107,
-    "h": 151
+    "w": 137,
+    "h": 118
   },
   "color-aji": {
     "w": 175,
@@ -554,5 +554,57 @@
   "color-taza-cafe": {
     "w": 209,
     "h": 159
+  },
+  "oro-corazon-ojo-negro": {
+    "w": 92,
+    "h": 128
+  },
+  "oro-medalla-ojo": {
+    "w": 113,
+    "h": 142
+  },
+  "oro-corazon-llamas": {
+    "w": 119,
+    "h": 182
+  },
+  "plata-corazon-destello-liso": {
+    "w": 162,
+    "h": 146
+  },
+  "plata-perrito": {
+    "w": 80,
+    "h": 87
+  },
+  "color-perrito-rosado": {
+    "w": 78,
+    "h": 89
+  },
+  "color-conejito-lila": {
+    "w": 82,
+    "h": 147
+  },
+  "color-corazon-rosado": {
+    "w": 117,
+    "h": 86
+  },
+  "color-letra-c": {
+    "w": 81,
+    "h": 89
+  },
+  "color-dona": {
+    "w": 103,
+    "h": 104
+  },
+  "color-cartas": {
+    "w": 121,
+    "h": 130
+  },
+  "color-arcoiris": {
+    "w": 166,
+    "h": 99
+  },
+  "color-flor-rosada": {
+    "w": 114,
+    "h": 116
   }
 }

@@ -22,7 +22,7 @@ export function mountReviews(
         const img = document.createElement('img');
         img.className = 'review-photo';
         img.src = src;
-        img.alt = `Forro de ${review.name}`;
+        img.alt = review.name ? `Forro de ${review.name}` : 'Forro de un cliente';
         img.loading = 'lazy';
         img.decoding = 'async';
         img.width = 400;
@@ -36,7 +36,7 @@ export function mountReviews(
 
       const caption = document.createElement('figcaption');
       caption.className = 'review-name';
-      caption.textContent = review.name;
+      caption.textContent = review.name ?? '';
       if (review.source) {
         const source = document.createElement('span');
         source.className = 'review-source';

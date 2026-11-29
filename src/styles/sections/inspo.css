@@ -41,7 +41,7 @@
 }
 
 .inspo-card:nth-child(4n + 3) {
-  --card-bg: var(--lima);
+  --card-bg: var(--amarillo);
 }
 
 .inspo-card:nth-child(4n + 4) {

@@ -145,8 +145,8 @@ test.describe('Armador', () => {
   test('filtra el catálogo por categoría', async ({ page }) => {
     await page.locator('.filter[data-cat="dorados"]').dispatchEvent('click');
     await expect(page.locator('.filter[data-cat="dorados"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.pick-wrap:not([hidden])')).toHaveCount(45);
-    await expect(page.locator('.pick-wrap:not([hidden])[data-cat="dorados"]')).toHaveCount(45);
+    await expect(page.locator('.pick-wrap:not([hidden])')).toHaveCount(48);
+    await expect(page.locator('.pick-wrap:not([hidden])[data-cat="dorados"]')).toHaveCount(48);
   });
 
   test('recuerda el diseño al recargar', async ({ page }) => {

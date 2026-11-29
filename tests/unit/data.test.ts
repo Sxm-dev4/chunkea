@@ -20,10 +20,10 @@ describe('catálogo de chunkis', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('tiene los 132 chunkis del catálogo: 43 plateados, 45 dorados y 44 coloridos', () => {
-    expect(CHUNKIS).toHaveLength(132);
+  it('tiene los 145 chunkis del catálogo: 45 plateados, 48 dorados y 52 coloridos', () => {
+    expect(CHUNKIS).toHaveLength(145);
     const count = (category: string) => CHUNKIS.filter((c) => c.category === category).length;
-    expect([count('plateados'), count('dorados'), count('coloridos')]).toEqual([43, 45, 44]);
+    expect([count('plateados'), count('dorados'), count('coloridos')]).toEqual([45, 48, 52]);
   });
 
   it('por ahora todos los chunkis están disponibles', () => {

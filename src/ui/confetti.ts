@@ -10,7 +10,7 @@ const SHAPES: readonly (readonly [string, string])[] = [
   [HEART, '#D91E75'],
   [SPARKLE, '#F179EA'],
   [HEART, '#F25822'],
-  [STAR, '#D8F179'],
+  [STAR, '#FFCB47'],
   [SPARKLE, '#FFFFFF'],
   [HEART, '#F179EA'],
 ];

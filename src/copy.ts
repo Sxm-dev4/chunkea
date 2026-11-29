@@ -13,7 +13,7 @@ export const COPY = {
   },
   charmsLabel: (count: number): string => `${count} chunk${count === 1 ? '' : 's'}`,
   bigCount: (count: number, max: number): string => `${count}/${max} grandes`,
-  emptyCase: `Tu forro está muy solito…<br><strong>¡dale chunks! ${lineIcon('arrow')}</strong>`,
+  emptyCase: `Tu forro está muy solo…<br><strong>¡dale chunks! ${lineIcon('arrow')}</strong>`,
   hint2D: `${lineIcon('hand')} Arrastra para mover · toca un chunk para girarlo o quitarlo`,
   hint3D: `${lineIcon('rotate')} Gira el forro · arrastra un chunk o tócalo para girarlo o quitarlo`,
   toast: {

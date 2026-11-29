@@ -48,7 +48,7 @@ Abre la URL que muestra la terminal (normalmente http://localhost:5173).
 | Agregar / quitar / agotar chunkis  | `src/data/chunkis.ts` (`AGOTADO` para agotado)                         |
 | Combos de "Inspírate"              | `src/data/combos.ts`                                                   |
 | iPhones y tamaño de cada uno       | `src/data/phones.ts`                                                   |
-| Colores de la marca                | `src/styles/tokens.css` (fucsia, rosa, naranja y lima oficiales)       |
+| Colores de la marca                | `src/styles/tokens.css` (fucsia, rosa, naranja y amarillo)             |
 | Logo                               | `src/assets/brand/` (y el símbolo al inicio de `index.html`)           |
 | Reseñas de clientes (carrusel)     | `src/data/reviews.ts` y fotos en `src/assets/reviews/`                 |
 | Stickers de la marca (decoración)  | `src/assets/stickers/` y `src/styles/sections/stickers.css`            |

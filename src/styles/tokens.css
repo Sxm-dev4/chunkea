@@ -1,17 +1,17 @@
 /* Colores y medidas de la marca: cambiarlos aquí actualiza todo el sitio. */
 :root {
-  /* Paleta oficial de Chunkea */
+  /* Paleta de Chunkea (el amarillo reemplaza al lima de la paleta original) */
   --fucsia: #d91e75;
   --lila: #f179ea;
   --naranja: #f25822;
-  --lima: #d8f179;
+  --amarillo: #ffcb47;
 
   /* Tonos derivados (contraste AA sobre los fondos claros) */
   --fucsia-d: #b3155f;
   --fucsia-dd: #7a0f48;
   --lila-2: #f9c6f5;
   --lila-3: #fde3fb;
-  --lima-2: #f0fac9;
+  --amarillo-2: #fff1c7;
   --rosa: #ffd6f6;
   --crema: #fff4fc;
   --tinta: #2a0f24;

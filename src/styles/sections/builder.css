@@ -3,7 +3,7 @@
 
   background:
     radial-gradient(circle at 12% 8%, rgb(241 121 234 / 22%), transparent 38%),
-    radial-gradient(circle at 92% 85%, rgb(216 241 121 / 35%), transparent 42%), var(--crema);
+    radial-gradient(circle at 92% 85%, rgb(255 203 71 / 30%), transparent 42%), var(--crema);
   color: var(--tinta);
 }
 
@@ -95,7 +95,7 @@
   top: 50%;
   max-width: 44%;
   transform: translateY(-50%) rotate(4deg);
-  background: var(--lima);
+  background: var(--amarillo);
   color: var(--tinta);
   font-size: 0.85rem;
   line-height: 1.25;
@@ -297,7 +297,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--lima) url('../../assets/svg/check.svg') center / 14px no-repeat;
+  background: var(--amarillo) url('../../assets/svg/check.svg') center / 14px no-repeat;
   border: 2px solid var(--tinta);
 }
 
@@ -728,7 +728,7 @@
 
 /* ---------- Resumen del pedido: bloque oscuro que resalta sobre el armador claro ---------- */
 .summary {
-  --li-accent: var(--lima);
+  --li-accent: var(--amarillo);
 
   padding: 20px 18px 16px;
   color: #fff;
@@ -761,7 +761,7 @@
   font-weight: 800;
   font-size: 2rem;
   line-height: 1;
-  color: var(--lima);
+  color: var(--amarillo);
 }
 
 .summary .btn {
@@ -813,7 +813,7 @@
 }
 
 .filter[aria-pressed='true'] .size-dot {
-  background: var(--lima);
+  background: var(--amarillo);
 }
 
 .size-help {
@@ -836,7 +836,7 @@
 }
 
 .pick-size-pequeno {
-  background: var(--lima-2);
+  background: var(--amarillo-2);
 }
 
 /* Contador de grandes y grandes bloqueados cuando ya hay 3 */
@@ -862,7 +862,7 @@
 }
 
 .big-count.full {
-  background: var(--lima);
+  background: var(--amarillo);
 }
 
 .pick-wrap.big-blocked:not(.has) .pick {
@@ -873,7 +873,8 @@
 /* ---------- Chunk elegido y su barra (girar / quitar) ---------- */
 .charm.selected {
   z-index: 5;
-  filter: drop-shadow(0 0 0 var(--lima)) drop-shadow(0 0 3px var(--lima)) drop-shadow(0 0 2px var(--fucsia));
+  filter: drop-shadow(0 0 0 var(--amarillo)) drop-shadow(0 0 3px var(--amarillo))
+    drop-shadow(0 0 2px var(--fucsia));
 }
 
 .charm.selected img {
@@ -935,7 +936,7 @@
 }
 
 .charm-tool:hover {
-  background: var(--lima);
+  background: var(--amarillo);
 }
 
 .charm-tool-text {
