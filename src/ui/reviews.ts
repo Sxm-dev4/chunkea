@@ -1,4 +1,5 @@
 import type { Review } from '../data/reviews';
+import { SPEED_PX_PER_SECOND } from './marquee';
 
 /** Pinta el carrusel de reseñas. Sin reseñas, la sección sigue oculta. */
 export function mountReviews(
@@ -44,12 +45,18 @@ export function mountReviews(
     settle = window.setTimeout(recenter, 140);
   });
 
-  // Avanza una tarjeta (el desplazamiento con el dedo lo da el scroll-snap)
-  const next = (): void => {
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    track.scrollBy({ left: (cards[0]?.offsetWidth || track.clientWidth) + gap, behavior: 'smooth' });
+  // Desliza dx píxeles, volviendo a las originales al pasar a las copias. Lleva la
+  // posición con decimales: el navegador puede redondear scrollLeft y a 70 px/s cada
+  // cuadro avanza poco más de un píxel.
+  let pos = track.scrollLeft;
+  const drift = (dx: number): void => {
+    if (Math.abs(track.scrollLeft - pos) > 2) pos = track.scrollLeft; // lo movió la persona
+    pos += dx;
+    const p = period();
+    if (p > 0 && pos >= p * 1.5) pos -= p;
+    track.scrollLeft = pos;
   };
-  startAutoplay(section, track, next);
+  startAutoplay(section, track, drift);
 }
 
 function reviewCard(
@@ -95,39 +102,45 @@ function reviewCard(
   return card;
 }
 
-const AUTOPLAY_MS = 2500;
+/** Tras deslizarlo con el dedo o el trackpad, espera esto antes de seguir solo. */
+const RESUME_AFTER_MS = 3000;
 
 /**
- * Pasa solo a la siguiente reseña cada pocos segundos, también con el ratón encima.
- * Se detiene un rato cuando la persona lo desliza con el dedo, mientras navega con
- * el teclado por las reseñas, cuando la sección no está a la vista o la pestaña está
- * oculta, y no arranca si pidió reducir el movimiento.
+ * Desliza las reseñas sin parar a la misma velocidad que la cinta de arriba, también
+ * con el ratón encima. Se detiene un rato cuando la persona lo desliza con el dedo,
+ * mientras navega con el teclado por las reseñas, cuando la sección no está a la vista
+ * o la pestaña está oculta, y no arranca si pidió reducir el movimiento.
  */
-function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => void): void {
+function startAutoplay(section: HTMLElement, track: HTMLElement, drift: (dx: number) => void): void {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   if (reduced) return;
 
-  let timer: number | undefined;
+  // Mientras avanza solo, el scroll-snap lo frenaría en cada tarjeta
+  track.classList.add('is-auto');
+
+  let raf: number | undefined;
+  let last: number | undefined;
   let visible = typeof IntersectionObserver === 'undefined';
   let focused = false;
   let touchedUntil = 0;
 
-  const stop = (): void => {
-    window.clearInterval(timer);
-    timer = undefined;
+  const frame = (now: number): void => {
+    // Sin avanzar en el primer cuadro ni tras una pausa larga (p. ej. la pestaña dormida)
+    if (last !== undefined && Date.now() >= touchedUntil) {
+      drift((SPEED_PX_PER_SECOND * Math.min(now - last, 100)) / 1000);
+    }
+    last = now;
+    raf = window.requestAnimationFrame(frame);
   };
-  const tick = (): void => {
-    if (Date.now() < touchedUntil) return;
-    next();
+  const stop = (): void => {
+    if (raf !== undefined) window.cancelAnimationFrame(raf);
+    raf = undefined;
+    last = undefined;
   };
   const sync = (): void => {
     const run = visible && !focused && !document.hidden;
-    if (run && timer === undefined) timer = window.setInterval(tick, AUTOPLAY_MS);
+    if (run && raf === undefined) raf = window.requestAnimationFrame(frame);
     if (!run) stop();
-  };
-  const restart = (): void => {
-    stop();
-    sync();
   };
 
   // Sólo el foco con teclado lo pausa (un clic con el ratón no debe dejarlo quieto)
@@ -144,8 +157,7 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
   });
   // Con el dedo o el trackpad: deja de avanzar un rato después de que la persona desliza
   const pause = (): void => {
-    touchedUntil = Date.now() + AUTOPLAY_MS * 2;
-    restart();
+    touchedUntil = Date.now() + RESUME_AFTER_MS;
   };
   track.addEventListener('pointerdown', pause);
   track.addEventListener('wheel', pause, { passive: true });

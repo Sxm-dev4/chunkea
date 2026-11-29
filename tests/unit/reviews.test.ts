@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Review } from '../../src/data/reviews';
+import { SPEED_PX_PER_SECOND } from '../../src/ui/marquee';
 import { mountReviews } from '../../src/ui/reviews';
 
 // Datos de prueba: no son reseñas reales y nunca se muestran en el sitio
@@ -57,7 +58,8 @@ describe('carrusel de reseñas', () => {
   });
 
   it('es un loop: al detenerse sobre una copia salta a la reseña original', () => {
-    vi.useFakeTimers();
+    // Sólo los timeouts: el avance continuo (requestAnimationFrame) no entra en esta prueba
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const el = section();
       // Cada tarjeta mide 300px: copias en 0–600, originales en 600–1200, copias en 1200–1800
@@ -100,31 +102,43 @@ describe('carrusel de reseñas', () => {
     }
   });
 
-  it('avanza solo cada pocos segundos, también con el ratón encima', () => {
-    vi.useFakeTimers();
+  it('se desliza solo a la velocidad de la cinta, también con el ratón encima', () => {
+    vi.useFakeTimers({
+      toFake: [
+        'setTimeout',
+        'clearTimeout',
+        'Date',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'performance',
+      ],
+    });
     try {
       const el = section();
       mountReviews(el, SAMPLE, photoUrl);
       const track = el.querySelector('.reviews-track') as HTMLElement;
-      Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
-      const scrollBy = vi.fn();
-      Object.assign(track, { scrollBy });
+      expect(track.classList.contains('is-auto')).toBe(true);
+      // jsdom no tiene layout: sin ancho de vuelta no recentra y scrollLeft guarda decimales
+      track.scrollLeft = 0;
 
-      vi.advanceTimersByTime(2500);
-      expect(scrollBy).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(1000);
+      expect(track.scrollLeft).toBeGreaterThan(SPEED_PX_PER_SECOND * 0.9);
+      expect(track.scrollLeft).toBeLessThan(SPEED_PX_PER_SECOND * 1.1);
 
       const enter = new Event('pointerenter');
       Object.assign(enter, { pointerType: 'mouse' });
       el.dispatchEvent(enter);
-      vi.advanceTimersByTime(2500);
-      expect(scrollBy).toHaveBeenCalledTimes(2);
+      const before = track.scrollLeft;
+      vi.advanceTimersByTime(1000);
+      expect(track.scrollLeft).toBeGreaterThan(before);
 
       // Al deslizarlo con el dedo espera un rato antes de seguir solo
       track.dispatchEvent(new Event('pointerdown'));
+      const touched = track.scrollLeft;
       vi.advanceTimersByTime(2500);
-      expect(scrollBy).toHaveBeenCalledTimes(2);
-      vi.advanceTimersByTime(2500);
-      expect(scrollBy).toHaveBeenCalledTimes(3);
+      expect(track.scrollLeft).toBe(touched);
+      vi.advanceTimersByTime(1500);
+      expect(track.scrollLeft).toBeGreaterThan(touched);
     } finally {
       vi.useRealTimers();
     }

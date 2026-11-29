@@ -7,7 +7,7 @@
   position: relative;
 }
 
-/* Carrusel con scroll-snap: se desliza con el dedo y las flechas avanzan una tarjeta */
+/* Carrusel con scroll-snap: se desliza con el dedo y avanza solo */
 .reviews-track {
   display: grid;
   grid-auto-columns: min(82%, 320px);
@@ -18,6 +18,11 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+}
+
+/* Mientras avanza solo (sin reducir movimiento) se desliza continuo, sin encajar en tarjetas */
+.reviews-track.is-auto {
+  scroll-snap-type: none;
 }
 
 /* Sin barra: se desliza con el dedo y avanza solo */
