@@ -36,10 +36,10 @@ describe('elegir celular', () => {
 
   it('entre iPhone del mismo tamaño conserva el diseño y sólo saca lo que tapa la cámara', () => {
     const store = newStore();
-    store.setPhone('iphone-se');
+    store.setPhone('iphone-11');
     store.addCharm('plata-osito');
     const [charm] = store.getState().charms;
-    store.moveCharm(charm!.uid, 60, 12); // libre en el SE: su cámara es pequeña
+    store.moveCharm(charm!.uid, 60, 12); // libre en el 11: su cámara no ocupa todo el ancho
     expect(store.getState().charms[0]).toMatchObject({ x: 60, y: 12 });
     store.setPhone('iphone-17-pro'); // módulo de todo el ancho
     const [after] = store.getState().charms;

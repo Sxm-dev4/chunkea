@@ -54,8 +54,8 @@ test.describe('Armador 3D', () => {
     await expect(page.locator('#tool3dToggle')).toHaveText('Ver en 3D');
 
     // Al cambiar de celular se descarga el modelo de ese iPhone
-    await page.locator('#phone').selectOption('iphone-se');
-    await expect.poll(() => models.some((url) => url.includes('iphone-se'))).toBe(true);
+    await page.locator('#phone').selectOption('iphone-11');
+    await expect.poll(() => models.some((url) => url.includes('iphone-11'))).toBe(true);
   });
 
   test('se activa y permite mover, elegir y quitar chunks', async ({ page, isMobile }) => {

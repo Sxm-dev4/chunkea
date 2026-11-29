@@ -102,10 +102,10 @@ test.describe('Armador', () => {
     await expect(page.locator('#deviceArt img')).toHaveAttribute('src', /iphone-16-pro-max/);
     await expect(page.locator('#deviceArt img')).toHaveAttribute('alt', /iPhone 16 Pro Max/);
 
-    await page.locator('#phone').selectOption('iphone-se');
+    await page.locator('#phone').selectOption('iphone-11');
     await expect(page.locator('#phoneInfo')).toContainText('$55.000');
     await expect(page.locator('#countMax')).toHaveText('9');
-    await expect(page.locator('#deviceArt img')).toHaveAttribute('src', /iphone-se/);
+    await expect(page.locator('#deviceArt img')).toHaveAttribute('src', /iphone-11/);
   });
 
   test('las fotos de los forros cargan sin errores', async ({ page, problems }) => {
