@@ -14,8 +14,7 @@ const modelUrls = import.meta.glob<string>('../../assets/cases3d/*.glb.gz', {
 
 const cache = new Map<string, Promise<ArrayBuffer>>();
 
-export const hasModel = (renderId: string): boolean =>
-  `../../assets/cases3d/${renderId}.glb.gz` in modelUrls;
+export const hasModel = (renderId: string): boolean => `../../assets/cases3d/${renderId}.glb.gz` in modelUrls;
 
 async function gunzip(data: ArrayBuffer): Promise<ArrayBuffer> {
   const bytes = new Uint8Array(data);

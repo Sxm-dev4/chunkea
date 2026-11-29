@@ -11,7 +11,7 @@ test.describe('Armador 3D', () => {
   test('el botón del 3D no tapa el globo de ayuda', async ({ page }) => {
     await page.goto('/');
     await page.locator('#arma').scrollIntoViewIfNeeded();
-    await expect(page.locator('#tool3dToggle')).toBeVisible();
+    await expect(page.locator('#tool3dToggle')).toBeVisible({ timeout: 15_000 });
     const toggle = await page.locator('#tool3dToggle').boundingBox();
     const bubble = await page.locator('#stageEmpty').boundingBox();
     expect(toggle && bubble).toBeTruthy();
@@ -23,7 +23,7 @@ test.describe('Armador 3D', () => {
     expect(separated).toBe(true);
   });
 
-  test('sólo carga three.js al pedirlo y vuelve a la foto', async ({ page }) => {
+  test('carga three.js cerca del armador, no antes, y vuelve a la foto', async ({ page }) => {
     test.slow(); // sin GPU, el 3D corre por software
     const scripts: string[] = [];
     const models: string[] = [];
@@ -31,18 +31,25 @@ test.describe('Armador 3D', () => {
       if (r.resourceType() === 'script') scripts.push(r.url());
       if (r.url().includes('.glb')) models.push(r.url());
     });
-    await page.goto('/?e2e');
+    await page.goto('/?e2e', { waitUntil: 'load' });
+    // En la carga inicial no se descarga nada del 3D
+    await page.waitForTimeout(500);
+    expect(scripts.some((url) => /scene-/.test(url))).toBe(false);
+    expect(models).toEqual([]);
+
+    // Al acercarse al armador se precargan three.js y el modelo del celular elegido
     await page.locator('#arma').scrollIntoViewIfNeeded();
-    await expect(page.locator('#stageTools')).toBeVisible();
+    // El botón aparece cuando el navegador queda libre (con el 3D por software puede tardar)
+    await expect(page.locator('#stageTools')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.stage-3d')).toHaveCount(0);
     await expect(page.locator('#tool3dSpin')).toBeHidden();
-    expect(models).toEqual([]);
-    const before = scripts.length;
+    await expect.poll(() => scripts.some((url) => /scene-/.test(url))).toBe(true);
+    await expect.poll(() => models).toHaveLength(1);
 
     await page.locator('#tool3dToggle').click();
     await expect(page.locator('.stage.is-3d')).toBeVisible({ timeout: 30_000 });
-    expect(scripts.length).toBeGreaterThan(before);
     await expect(page.locator('#tool3dToggle')).toHaveText('Ver foto');
+    // El modelo precargado se reutiliza: no se descarga dos veces
     expect(models).toHaveLength(1);
     await expect(page.locator('#tool3dSpin')).toBeVisible();
     await expect(page.locator('#deviceArt')).toBeHidden();
