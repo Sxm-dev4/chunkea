@@ -33,7 +33,8 @@ const COLORES: Extra = { note: 'color' };
 
 /**
  * Catálogo de chunkis, en el mismo orden del catálogo de Chunkea.
- * Las fotos salen de scripts/extract-chunkis.mjs (src/assets/chunkis/<id>.webp).
+ * Las fotos salen de scripts/extract-chunkis.mjs (src/assets/chunkis/<id>.webp); las que se
+ * reemplazaron con fotos sueltas, de scripts/import-chunki-photos.mjs.
  * Para marcar uno como agotado agrega `AGOTADO`; para quitarlo de agotado, bórralo.
  */
 export const CHUNKIS: readonly Chunki[] = [

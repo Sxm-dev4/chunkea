@@ -16,7 +16,8 @@
     "images": "node scripts/generate-images.mjs",
     "renders:process": "node scripts/process-cases.mjs",
     "models:process": "node scripts/process-cases-3d.mjs",
-    "chunkis:extract": "node scripts/extract-chunkis.mjs"
+    "chunkis:extract": "node scripts/extract-chunkis.mjs",
+    "chunkis:import": "node scripts/import-chunki-photos.mjs"
   },
   "type": "module",
   "dependencies": {

@@ -162,7 +162,7 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.25rem;
-  color: var(--lima);
+  color: var(--amarillo);
 }
 
 .order-bar-info span {
@@ -183,7 +183,7 @@
 }
 
 .toast {
-  --li-accent: var(--lima);
+  --li-accent: var(--amarillo);
 
   position: fixed;
   left: 50%;

@@ -46,6 +46,13 @@ describe('carrusel de reseñas', () => {
     expect(cards[1]?.querySelector('blockquote')?.textContent).toBe('Texto de prueba dos');
   });
 
+  it('sin nombre muestra sólo el origen', () => {
+    const el = section();
+    mountReviews(el, [{ text: 'Texto de prueba', photo: 'a.webp', source: 'WhatsApp' }], photoUrl);
+    expect(el.querySelector('.review-name')?.textContent).toBe('WhatsApp');
+    expect(el.querySelector('img')?.getAttribute('alt')).toBe('Forro de un cliente');
+  });
+
   it('el texto se pone como texto, no como HTML', () => {
     const el = section();
     mountReviews(el, [{ name: '<b>x</b>', text: '<img src=x onerror=alert(1)>' }], photoUrl);

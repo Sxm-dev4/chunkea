@@ -379,22 +379,6 @@
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="hero-blob"></div>
-            <img
-              class="deco deco-rayo"
-              src="./src/assets/stickers/rayo.webp"
-              alt=""
-              width="313"
-              height="360"
-              decoding="async"
-            />
-            <img
-              class="deco deco-corazon"
-              src="./src/assets/stickers/corazon-alas.webp"
-              alt=""
-              width="360"
-              height="224"
-              decoding="async"
-            />
             <div class="hero-case">
               <img
                 class="hero-photo"
@@ -406,9 +390,6 @@
                 decoding="async"
               />
             </div>
-            <span class="sticker s1">¡Chunkea<br />tu vida!</span>
-            <span class="sticker s2"><i data-ico="heart"></i> 100% tú</span>
-            <span class="sticker s3"><i data-ico="sparkle"></i> hasta 13 chunks</span>
           </div>
         </div>
       </section>
@@ -448,11 +429,21 @@
 
       <!-- ============ ARMADOR ============ -->
       <section class="builder" id="arma" aria-labelledby="arma-title">
+        <img
+          class="deco deco-rayo"
+          src="./src/assets/stickers/rayo.webp"
+          alt=""
+          width="313"
+          height="360"
+          loading="lazy"
+          decoding="async"
+        />
         <div class="container">
           <div class="section-head">
             <p class="eyebrow">El armador chunky</p>
             <h2 id="arma-title">Arma tu Chunky</h2>
             <p>Elige, mira cómo queda y pide. Así de fácil.</p>
+            <span class="sticker sticker-pill s2" aria-hidden="true"><i data-ico="heart"></i> 100% tú</span>
           </div>
 
           <div class="builder-grid">
@@ -669,6 +660,15 @@
           loading="lazy"
           decoding="async"
         />
+        <img
+          class="deco deco-lets-fun"
+          src="./src/assets/stickers/carita-lets-fun.webp"
+          alt=""
+          width="307"
+          height="360"
+          loading="lazy"
+          decoding="async"
+        />
         <div class="container">
           <div class="section-head">
             <p class="eyebrow">Súper fácil</p>
@@ -701,10 +701,20 @@
 
       <!-- ============ RESEÑAS (se muestra cuando hay reseñas en src/data/reviews.ts) ============ -->
       <section class="reviews" id="resenas" aria-labelledby="resenas-title" hidden>
+        <img
+          class="deco deco-corazon"
+          src="./src/assets/stickers/corazon-alas.webp"
+          alt=""
+          width="360"
+          height="224"
+          loading="lazy"
+          decoding="async"
+        />
         <div class="container">
           <div class="section-head">
             <p class="eyebrow">Chunkers felices</p>
             <h2 id="resenas-title">Lo que dicen</h2>
+            <span class="sticker sticker-badge s1" aria-hidden="true">¡Chunkea<br />tu vida!</span>
           </div>
           <div
             class="reviews-carousel"
@@ -740,6 +750,9 @@
           <div class="section-head">
             <p class="eyebrow">Sin letra pequeña</p>
             <h2 id="precios-title">Precios</h2>
+            <span class="sticker sticker-pill s3" aria-hidden="true"
+              ><i data-ico="sparkle"></i> hasta 13 chunks</span
+            >
           </div>
           <div class="price-grid">
             <article class="price-card reveal" aria-labelledby="precio-pequeno">
@@ -831,15 +844,6 @@
       </section>
 
       <section class="final" aria-labelledby="final-title">
-        <img
-          class="deco deco-lets-fun"
-          src="./src/assets/stickers/carita-lets-fun.webp"
-          alt=""
-          width="307"
-          height="360"
-          loading="lazy"
-          decoding="async"
-        />
         <div class="container final-inner">
           <h2 id="final-title">¿Te animas a chunkear tu vida?</h2>
           <a href="#arma" class="btn btn-dark btn-lg"

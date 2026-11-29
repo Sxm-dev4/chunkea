@@ -1,7 +1,7 @@
 .marquee {
   --li-accent: var(--fucsia);
 
-  background: var(--lima);
+  background: var(--amarillo);
   color: var(--tinta);
   overflow: hidden;
   border-block: 2px solid var(--tinta);
