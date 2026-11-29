@@ -44,24 +44,12 @@ export function mountReviews(
     settle = window.setTimeout(recenter, 140);
   });
 
-  // Flechas: avanzan una tarjeta (el desplazamiento con el dedo lo da el scroll-snap)
-  const step = (direction: 1 | -1): void => {
+  // Avanza una tarjeta (el desplazamiento con el dedo lo da el scroll-snap)
+  const next = (): void => {
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    track.scrollBy({
-      left: direction * ((cards[0]?.offsetWidth || track.clientWidth) + gap),
-      behavior: 'smooth',
-    });
+    track.scrollBy({ left: (cards[0]?.offsetWidth || track.clientWidth) + gap, behavior: 'smooth' });
   };
-
-  const autoplay = startAutoplay(section, track, () => step(1));
-  section.querySelector('[data-review-prev]')?.addEventListener('click', () => {
-    step(-1);
-    autoplay.restart();
-  });
-  section.querySelector('[data-review-next]')?.addEventListener('click', () => {
-    step(1);
-    autoplay.restart();
-  });
+  startAutoplay(section, track, next);
 }
 
 function reviewCard(
@@ -107,17 +95,17 @@ function reviewCard(
   return card;
 }
 
-const AUTOPLAY_MS = 3500;
+const AUTOPLAY_MS = 2500;
+
 /**
  * Pasa solo a la siguiente reseña cada pocos segundos, también con el ratón encima.
- * Se detiene un rato cuando la persona lo desliza o usa las flechas, mientras navega con
+ * Se detiene un rato cuando la persona lo desliza con el dedo, mientras navega con
  * el teclado por las reseñas, cuando la sección no está a la vista o la pestaña está
  * oculta, y no arranca si pidió reducir el movimiento.
  */
-function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => void): { restart: () => void } {
+function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => void): void {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  // Sin autoplay no hay nada que reiniciar
-  if (reduced) return { restart: () => undefined };
+  if (reduced) return;
 
   let timer: number | undefined;
   let visible = typeof IntersectionObserver === 'undefined';
@@ -142,7 +130,7 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
     sync();
   };
 
-  // Sólo el foco con teclado lo pausa (un toque en las flechas no debe dejarlo quieto)
+  // Sólo el foco con teclado lo pausa (un clic con el ratón no debe dejarlo quieto)
   section.addEventListener('focusin', (e) => {
     if (!(e.target instanceof Element) || !e.target.matches(':focus-visible')) return;
     focused = true;
@@ -154,11 +142,13 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
       sync();
     }
   });
-  // Con el dedo: deja de avanzar un rato después de que la persona desliza
-  track.addEventListener('pointerdown', () => {
+  // Con el dedo o el trackpad: deja de avanzar un rato después de que la persona desliza
+  const pause = (): void => {
     touchedUntil = Date.now() + AUTOPLAY_MS * 2;
     restart();
-  });
+  };
+  track.addEventListener('pointerdown', pause);
+  track.addEventListener('wheel', pause, { passive: true });
   document.addEventListener('visibilitychange', sync);
 
   if (!visible) {
@@ -172,5 +162,4 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, next: () => voi
   }
 
   sync();
-  return { restart };
 }
