@@ -168,7 +168,7 @@ test.describe('Armador', () => {
     for (const src of await photos.evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).src)))
       expect(src).toMatch(/combo-.+\.webp$/);
     await page.locator('[data-combo="2"]').dispatchEvent('click');
-    await expect(page.locator('#countNow')).toHaveText('8');
+    await expect(page.locator('#countNow')).toHaveText('9');
     await expect(page.locator('[data-size="grande"]')).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#toast')).toContainText('Dulce');
   });
