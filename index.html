@@ -83,7 +83,7 @@
     </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
-  <body>
+  <body class="tema-calido paleta-pink">
     <!-- Logo de Chunkea (vectores del archivo oficial de la marca) -->
     <svg class="sprite" aria-hidden="true" focusable="false">
       <symbol id="logo-k" viewBox="52.5 52.5 975.0 975.0">
@@ -323,7 +323,9 @@
     <header class="header" id="top">
       <div class="container header-inner">
         <a href="#top" class="logo" aria-label="Chunkea, ir al inicio">
-          <svg class="logo-k" aria-hidden="true" focusable="false"><use href="#logo-k" /></svg>
+          <svg class="logo-svg logo-header" aria-hidden="true" focusable="false">
+            <use href="#logo-chunkea" />
+          </svg>
         </a>
         <nav class="nav" aria-label="Principal">
           <a href="#arma">Arma el tuyo</a>
@@ -339,7 +341,7 @@
 
     <main>
       <!-- ============ HERO ============ -->
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero hero-dividido" aria-labelledby="hero-title">
         <div class="container hero-grid">
           <div class="hero-copy">
             <p class="eyebrow eyebrow-icons">
@@ -377,23 +379,39 @@
               </li>
             </ul>
           </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="hero-blob"></div>
-            <div class="hero-case">
-              <img
-                class="hero-photo"
-                src="./src/assets/photos/hero-forro-rojo-dorado.webp"
-                alt="Forro transparente de Chunkea con chunks dorados y rojos: sagrado corazón, sol, cerezas y corazones"
-                width="560"
-                height="840"
-                fetchpriority="high"
-                decoding="async"
-              />
-            </div>
-            <span class="sticker s1">¡Chunkea<br />tu vida!</span>
-            <span class="sticker s2"><i data-ico="heart"></i> 100% tú</span>
-            <span class="sticker s3"><i data-ico="sparkle"></i> hasta 13 chunks</span>
-          </div>
+        </div>
+        <!-- Banner: foto a sangre a la derecha, separada del texto por una onda -->
+        <div class="hero-banner" aria-hidden="true">
+          <img
+            class="hero-banner-photo"
+            src="./src/assets/photos/hero-banner-forros.webp"
+            alt="Cuatro forros transparentes de Chunkea con charms plateados, dorados y rojos sobre fondo fucsia"
+            width="1122"
+            height="1402"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <!-- Onda vertical (escritorio): tapa el borde izquierdo de la foto y lo delinea -->
+          <svg
+            class="hero-wave hero-wave-v"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path class="hero-wave-fill" d="M-1 0 H16 C5 14 3 30 10 47 C17 64 13 82 3 100 H-1 Z" />
+            <path class="hero-wave-line" d="M16 0 C5 14 3 30 10 47 C17 64 13 82 3 100" />
+          </svg>
+          <!-- Onda horizontal (celular y tablet): la foto va arriba y la onda la separa del texto -->
+          <svg
+            class="hero-wave hero-wave-h"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            focusable="false"
+          >
+            <path class="hero-wave-fill" d="M0 89 C16 98 32 82 50 90 C68 98 84 82 100 90 V101 H0 Z" />
+            <path class="hero-wave-line" d="M0 89 C16 98 32 82 50 90 C68 98 84 82 100 90" />
+          </svg>
+          <span class="sticker s1">¡Chunkea<br />tu vida!</span>
         </div>
       </section>
 

@@ -1,0 +1,101 @@
+/*
+ * Variante del hero: banner dividido con separación ondulada.
+ * Sólo la usa inicio-banner.html (copia de prueba). Todo va bajo .hero-dividido
+ * para no tocar el hero original de index.html.
+ */
+
+/* ---------- Celular y tablet: la foto arriba como portada, la onda abajo y luego el texto ---------- */
+.hero.hero-dividido {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 48px;
+}
+
+.hero-dividido .hero-banner {
+  position: relative;
+  order: -1;
+  margin-bottom: 20px;
+  height: clamp(300px, 80vw, 540px);
+}
+
+.hero-dividido .hero-banner-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.hero-dividido .hero-wave {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero-dividido .hero-wave-fill {
+  fill: var(--lila-3);
+}
+
+.hero-dividido .hero-wave-line {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-dividido .hero-wave-v {
+  display: none;
+}
+
+/* Sticker sobre la foto */
+.hero-dividido .sticker.s1 {
+  top: 8%;
+  right: 4%;
+}
+
+/* ---------- Escritorio: dos columnas, la foto a sangre hasta el borde derecho ---------- */
+@media (min-width: 1200px) {
+  .hero.hero-dividido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48%;
+    min-height: clamp(580px, 44vw, 760px);
+    padding: 0;
+  }
+
+  /* La columna de texto se alinea con el contenedor del resto de la página */
+  .hero-dividido .hero-grid {
+    display: flex;
+    align-items: center;
+    max-width: none;
+    margin: 0;
+    padding: 64px 24px 72px max(28px, calc((100vw - 1180px) / 2 + 28px));
+  }
+
+  .hero.hero-dividido h1 {
+    font-size: clamp(2.8rem, 5vw, 4.6rem);
+  }
+
+  /* La foto cubre todo el panel derecho; el recorte cae arriba y abajo */
+  .hero-dividido .hero-banner {
+    order: 0;
+    height: auto;
+    margin-bottom: 0;
+  }
+
+  .hero-dividido .hero-wave-v {
+    display: block;
+  }
+
+  .hero-dividido .hero-wave-h {
+    display: none;
+  }
+
+  .hero-dividido .sticker.s1 {
+    top: 9%;
+    right: 6%;
+  }
+}

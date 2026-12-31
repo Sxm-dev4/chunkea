@@ -15,4 +15,8 @@
 @import url('./sections/faq.css');
 @import url('./sections/footer.css');
 @import url('./sections/stickers.css');
+@import url('./sections/hero-banner.css');
 @import url('./motion.css');
+
+/* Tema cálido: la paleta se elige con una clase en el <body> (paleta-pink, paleta-cherry…) */
+@import url('./tema-calido.css');

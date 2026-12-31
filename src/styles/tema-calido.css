@@ -1,0 +1,371 @@
+/*
+ * Temas de color de la copia (inicio-banner.html). Todo va bajo body.tema-calido,
+ * así que index.html sigue con la paleta lila de siempre.
+ *
+ * Cómo cambiar de paleta: en la etiqueta <body> de inicio-banner.html
+ *   class="tema-calido"               → Strawberry Cream
+ *   class="tema-calido paleta-candy"  → Candy Pop
+ *   class="tema-calido paleta-peach"  → Peach Club
+ *   class="tema-calido paleta-pink"   → Pink Society
+ *   class="tema-calido paleta-cherry" → Cherry Retro
+ *
+ * Cada paleta sólo define sus colores (--p-…) y qué color lleva cada sección (--bg-…).
+ * Las reglas de abajo leen esas variables; los tonos intermedios son mezclas de la paleta.
+ */
+
+/* ======================= Paleta Strawberry Cream (base) ======================= */
+body.tema-calido {
+  /* Colores de la paleta */
+  --p-crema: #fff8f1; /* fondo principal */
+  --p-fucsia: #d91e75; /* principal: botones y títulos */
+  --p-rosa: #f6a4d8; /* rosa secundario */
+  --p-pastel: #fce4ed; /* rosa pastel */
+  --p-acento: #ffd66b; /* amarillo: resaltados, stickers y etiquetas */
+  --p-naranja: var(--p-fucsia); /* sin naranja en esta paleta */
+  --p-ciruela: #241923; /* textos, bordes y sombras */
+
+  /* Color de cada sección */
+  --bg-nav: var(--p-crema);
+  --bg-hero: var(--p-crema);
+  --bg-cinta: var(--p-acento);
+  --bg-inspo: var(--p-rosa);
+  --bg-armador: var(--p-crema);
+  --bg-como: var(--p-fucsia);
+  --bg-resenas: var(--p-pastel);
+  --bg-precios: var(--p-crema);
+  --bg-faq: var(--p-pastel);
+  --bg-cta: var(--p-fucsia);
+  --bg-footer: var(--p-ciruela);
+
+  /* Textos sobre las secciones de color */
+  --cinta-texto: var(--p-ciruela);
+  --cinta-iconos: var(--p-fucsia);
+  --como-titulo: #fff;
+  --como-texto: #fff; /* blanco sobre fucsia: 4.8:1 */
+
+  /* Fondo de las tarjetas 2, 3 y 4 de Inspírate (la 1 es blanca) */
+  --inspo-card-2: var(--p-pastel);
+  --inspo-card-3: var(--p-acento);
+  --inspo-card-4: var(--p-crema);
+
+  /* Variables que usa el sitio, mapeadas a la paleta */
+  --crema: var(--p-crema);
+  --fucsia: var(--p-fucsia);
+  --lila: var(--p-rosa);
+  --amarillo: var(--p-acento);
+  --naranja: var(--p-naranja);
+  --tinta: var(--p-ciruela);
+  --rosa: var(--p-pastel);
+
+  /* Tonos derivados (contraste AA sobre crema y blanco) */
+  --fucsia-d: color-mix(in srgb, var(--p-fucsia) 82%, var(--p-ciruela));
+  --fucsia-dd: color-mix(in srgb, var(--p-fucsia) 55%, var(--p-ciruela));
+  --lila-2: color-mix(in srgb, var(--p-rosa) 45%, var(--p-pastel));
+  --lila-3: var(--p-pastel);
+  --amarillo-2: color-mix(in srgb, var(--p-acento) 35%, var(--p-crema));
+  --tinta-2: color-mix(in srgb, var(--p-ciruela) 78%, var(--p-crema));
+  --linea: color-mix(in srgb, var(--p-ciruela) 50%, var(--p-crema));
+  --texto-sobre-oscuro: color-mix(in srgb, var(--p-pastel) 90%, var(--p-ciruela));
+
+  /* Sin verde: los botones de WhatsApp van en negro ciruela */
+  --wa: var(--p-ciruela);
+  --wa-d: color-mix(in srgb, var(--p-ciruela) 85%, var(--p-crema));
+}
+
+/* ======================= Paleta Candy Pop (Y2K) ======================= */
+body.tema-calido.paleta-candy {
+  --p-crema: #fff5e9;
+  --p-fucsia: #d91e75;
+  --p-rosa: #f179ea; /* rosa chicle */
+  --p-pastel: #ffe4f1;
+  --p-naranja: #f25822;
+  --p-ciruela: #241923;
+
+  /* Sin amarillo: los resaltados y etiquetas van en durazno (naranja suavizado con crema),
+     para que el armador y los botones no se saturen */
+  --p-acento: color-mix(in srgb, var(--p-naranja) 45%, var(--p-crema));
+
+  /* Naranja en la cinta y en «Cómo funciona», rosa chicle en «Inspírate» */
+  --bg-cinta: var(--p-naranja);
+  --bg-como: var(--p-naranja);
+  --bg-inspo: var(--p-rosa);
+
+  /* Sobre naranja, el blanco sólo sirve para títulos grandes (3.6:1); el resto en ciruela (4.7:1) */
+  --cinta-texto: var(--p-ciruela);
+  --cinta-iconos: var(--p-ciruela);
+  --como-titulo: #fff;
+  --como-texto: var(--p-ciruela);
+}
+
+/* ======================= Paleta Peach Club (cálida y artesanal) ======================= */
+body.tema-calido.paleta-peach {
+  --p-crema: #fff0e5; /* crema durazno */
+  --p-rosa: #ffb38a; /* durazno */
+  --p-fucsia: #d91e75;
+  --p-naranja: #f25822;
+  --p-pastel: #ffe0d1; /* rosa suave */
+  --p-ciruela: #412128; /* chocolate oscuro: textos, bordes y footer */
+
+  /* Resaltados y etiquetas en durazno (no hay amarillo en esta paleta) */
+  --p-acento: var(--p-rosa);
+
+  /* Fucsia en la cinta y en «Cómo funciona», durazno en «Inspírate» */
+  --bg-cinta: var(--p-fucsia);
+  --bg-como: var(--p-fucsia);
+  --bg-inspo: var(--p-rosa);
+
+  /* Blanco sobre fucsia: 4.8:1 */
+  --cinta-texto: #fff;
+  --cinta-iconos: #fff;
+  --como-titulo: #fff;
+  --como-texto: #fff;
+
+  /* La tarjeta durazno se perdería sobre el fondo durazno */
+  --inspo-card-3: var(--p-crema);
+  --inspo-card-4: var(--p-pastel);
+}
+
+/* ======================= Paleta Pink Society (boutique, editorial) ======================= */
+body.tema-calido.paleta-pink {
+  --p-crema: #fff8fc; /* blanco rosado: fondos claros */
+  --p-rosa: #ebc5f4; /* lavanda pastel */
+  --p-fucsia: #d91e75; /* botones principales */
+  --p-acento: #f179ea; /* rosa chicle: resaltados, etiquetas e íconos */
+  --p-ciruela-media: #ad2471; /* ciruela */
+  --p-pastel: #f6e6f8; /* rosa claro */
+  --p-ciruela: #301a32; /* ciruela oscuro: textos, bordes y footer */
+
+  /* Lavanda en «Inspírate», ciruela en «Cómo funciona»;
+     la cinta en ciruela oscuro con letras claras, para un aire más editorial */
+  --bg-inspo: var(--p-rosa);
+  --bg-como: var(--p-ciruela-media);
+  --bg-cinta: var(--p-ciruela);
+
+  /* Blanco sobre ciruela: 6.6:1; blanco rosado sobre ciruela oscuro: 15:1 */
+  --cinta-texto: var(--p-crema);
+  --cinta-iconos: var(--p-acento);
+  --como-titulo: #fff;
+  --como-texto: #fff;
+}
+
+/* ======================= Paleta Cherry Retro (cerezas y corazones rojos) ======================= */
+body.tema-calido.paleta-cherry {
+  --p-crema: #fff4e0; /* crema vainilla */
+  --p-fucsia: #b91646; /* rojo cereza: botones, títulos, «Cómo funciona» y CTA final */
+  --p-rosa: #f9c5d5; /* rosa vintage */
+  --p-naranja: #f25822;
+  --p-pastel: #fbe3d5; /* durazno pastel: reseñas y preguntas */
+  --p-ciruela: #36141e; /* vino oscuro: textos, bordes y footer */
+
+  /* Resaltados y etiquetas en un durazno tostado (naranja suavizado con vainilla) */
+  --p-acento: color-mix(in srgb, var(--p-naranja) 40%, var(--p-crema));
+
+  /* Naranja en la cinta, rosa vintage en «Inspírate» */
+  --bg-cinta: var(--p-naranja);
+  --bg-inspo: var(--p-rosa);
+
+  /* Sobre naranja, vino oscuro (4.9:1); blanco sobre rojo cereza (7:1) */
+  --cinta-texto: var(--p-ciruela);
+  --cinta-iconos: var(--p-ciruela);
+  --como-titulo: #fff;
+  --como-texto: #fff;
+}
+
+/* ============ Pruebas: fondo de «Inspírate» y «Cómo funciona» (se suman a la paleta) ============
+ * Ej.: class="tema-calido paleta-pink mezcla-vanilla-pink". En fondos claros los textos van en ciruela.
+ */
+body.tema-calido.mezcla-strawberry-milk,
+body.tema-calido.mezcla-vanilla-pink,
+body.tema-calido.mezcla-peach-blush,
+body.tema-calido.mezcla-cotton-candy,
+body.tema-calido.mezcla-butter-pink {
+  --como-titulo: var(--p-ciruela);
+  --como-texto: var(--p-ciruela);
+}
+
+body.tema-calido.mezcla-strawberry-milk {
+  --bg-inspo: #fce4ec; /* rosa leche */
+  --bg-como: #f8bbd9; /* rosa pastel */
+}
+
+body.tema-calido.mezcla-vanilla-pink {
+  --bg-inspo: #fff8f1; /* crema */
+  --bg-como: #fad4e4; /* rosa pétalo */
+}
+
+body.tema-calido.mezcla-peach-blush {
+  --bg-inspo: #ffe8dc; /* durazno suave */
+  --bg-como: #f5c2d9; /* rosa empolvado */
+}
+
+body.tema-calido.mezcla-cotton-candy {
+  --bg-inspo: #f4e6fa; /* lavanda suave */
+  --bg-como: #fbe0f3; /* rosa algodón */
+}
+
+body.tema-calido.mezcla-butter-pink {
+  --bg-inspo: #fde7f0; /* rosa claro */
+  --bg-como: #fff0c2; /* amarillo mantequilla */
+}
+
+/* ======================= Secciones ======================= */
+
+/* ---------- Navegación: logotipo completo ---------- */
+.tema-calido .header {
+  background: color-mix(in srgb, var(--bg-nav) 92%, transparent);
+}
+
+.tema-calido .logo-header {
+  height: 34px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.tema-calido .logo:hover .logo-header {
+  transform: rotate(-3deg) scale(1.05);
+}
+
+@media (min-width: 720px) {
+  .tema-calido .logo-header {
+    height: 40px;
+  }
+}
+
+/* ---------- Banner principal ---------- */
+.tema-calido .hero {
+  background: radial-gradient(circle at 6% 92%, var(--amarillo-2) 0 150px, transparent 151px), var(--bg-hero);
+}
+
+.tema-calido .hero-dividido .hero-wave-fill {
+  fill: var(--bg-hero);
+}
+
+/* ---------- Cinta informativa ---------- */
+.tema-calido .marquee {
+  --li-accent: var(--cinta-iconos);
+
+  color: var(--cinta-texto);
+  background: var(--bg-cinta);
+}
+
+/* ---------- Inspírate: títulos en negro ciruela ---------- */
+.tema-calido .inspo {
+  background: var(--bg-inspo);
+}
+
+.tema-calido .inspo .section-head h2,
+.tema-calido .inspo .eyebrow,
+.tema-calido .inspo .section-head p {
+  color: var(--tinta);
+}
+
+/* Tarjetas: la 1 blanca y las demás según la paleta (ninguna se pierde sobre el fondo) */
+.tema-calido .inspo-card:nth-child(4n + 2) {
+  --card-bg: var(--inspo-card-2);
+}
+
+.tema-calido .inspo-card:nth-child(4n + 3) {
+  --card-bg: var(--inspo-card-3);
+}
+
+.tema-calido .inspo-card:nth-child(4n + 4) {
+  --card-bg: var(--inspo-card-4);
+}
+
+/* ---------- Armador: halos suaves de rosa y acento ---------- */
+.tema-calido .builder {
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--p-rosa) 30%, transparent), transparent 38%),
+    radial-gradient(circle at 92% 85%, color-mix(in srgb, var(--p-acento) 30%, transparent), transparent 42%),
+    var(--bg-armador);
+}
+
+.tema-calido .field input:focus,
+.tema-calido .field select:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-rosa) 55%, transparent);
+}
+
+/* ---------- Cómo funciona ---------- */
+.tema-calido .how {
+  background: var(--bg-como);
+  border-block: 2px solid var(--tinta);
+}
+
+.tema-calido .how .section-head h2 {
+  color: var(--como-titulo);
+}
+
+.tema-calido .how .eyebrow,
+.tema-calido .how .section-head p {
+  color: var(--como-texto);
+}
+
+/* Tarjetas de los pasos un poco más altas */
+.tema-calido .how-card {
+  min-height: 230px;
+  padding: 38px 24px 32px;
+}
+
+/* ---------- Reseñas ---------- */
+.tema-calido .reviews {
+  background: var(--bg-resenas);
+}
+
+.tema-calido .reviews .section-head h2,
+.tema-calido .faq .section-head h2 {
+  color: var(--tinta);
+}
+
+/* Reseñas: la foto cuadrada estiraba toda la fila y dejaba vacías las tarjetas de solo texto;
+   en 4:3 quedan en un alto intermedio */
+.tema-calido .review-photo {
+  aspect-ratio: 4 / 3;
+}
+
+.tema-calido .review-text {
+  padding-top: 12px;
+}
+
+/* Las reseñas sin foto llenan su tarjeta con letra más grande, centrada en el alto */
+.tema-calido .review:not(:has(.review-photo)) .review-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 1.12rem;
+  line-height: 1.45;
+}
+
+/* ---------- Precios: la tarjeta del forro grande en rosa pastel (botón fucsia) ---------- */
+.tema-calido .prices {
+  background: var(--bg-precios);
+}
+
+.tema-calido .price-card.featured {
+  background: var(--p-pastel);
+}
+
+/* Tarjetas de precio un poco más altas (la grande sigue sobresaliendo en computador) */
+.tema-calido .price-card {
+  gap: 15px;
+  padding: 38px 28px;
+}
+
+@media (min-width: 860px) {
+  .tema-calido .price-card.featured {
+    padding: 50px 30px;
+  }
+}
+
+/* ---------- Preguntas frecuentes ---------- */
+.tema-calido .faq {
+  background: var(--bg-faq);
+}
+
+/* ---------- CTA final y footer ---------- */
+.tema-calido .final {
+  background: var(--bg-cta);
+}
+
+.tema-calido .footer {
+  color: var(--texto-sobre-oscuro);
+  background: var(--bg-footer);
+}
