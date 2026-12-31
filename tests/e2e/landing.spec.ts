@@ -49,10 +49,10 @@ test.describe('Landing', () => {
     else await expect(section).toBeVisible();
   });
 
-  test('usa los logos oficiales: la «K» arriba y el nombre en el pie', async ({ page }) => {
+  test('usa los logos oficiales: el nombre completo arriba y en el pie', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.header .logo svg use')).toHaveAttribute('href', '#logo-k');
-    const box = await page.locator('.header .logo-k').boundingBox();
+    await expect(page.locator('.header .logo svg use')).toHaveAttribute('href', '#logo-chunkea');
+    const box = await page.locator('.header .logo-header').boundingBox();
     expect(box?.width ?? 0).toBeGreaterThanOrEqual(40);
     await expect(page.locator('.footer .logo svg use')).toHaveAttribute('href', '#logo-chunkea-lets-fun');
   });
