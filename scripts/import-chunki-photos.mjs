@@ -5,8 +5,12 @@
  * Uso: npm run chunkis:import -- <foto>=<id>[@<tamaño>] [<foto>=<id>[@<tamaño>] ...]
  *   ej. npm run chunkis:import -- "Fotos/IMG_8305.PNG=oro-sagrado-corazon"
  *       npm run chunkis:import -- "Fotos/IMG_8333.PNG=color-corazon-rosado@color-corazon-rojo"
+ *       npm run chunkis:import -- --studio "Fotos/avion.jpeg=plata-avion"
  *
  * La foto puede traer el fondo ya transparente (recorte del iPhone) o un fondo blanco liso.
+ * Con --studio se espera una pieza centrada sobre un fondo gris claro degradado,
+ * separada de su sombra y reflejo. Revisar los recortes antes de publicar.
+ * Usar --studio-light si el contorno de la pieza es blanco o de un tono muy claro.
  * Las fotos sueltas no están a escala entre sí; las del catálogo sí (src/data/chunkiPhotos.json).
  * Por eso el tamaño sale del catálogo: se conserva el área y se toma la proporción de la foto
  * nueva, así no cambia ni el tamaño sobre el forro ni si cuenta como grande o pequeño.
@@ -42,7 +46,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'src/assets/chunkis');
 const manifestPath = join(root, 'src/data/chunkiPhotos.json');
 
-const pairs = process.argv.slice(2).map((arg) => {
+const lightPiece = process.argv[2] === '--studio-light';
+const studio = lightPiece || process.argv[2] === '--studio';
+const pairs = process.argv.slice(studio ? 3 : 2).map((arg) => {
   const at = arg.lastIndexOf('=');
   if (at < 1) throw new Error(`Formato esperado <foto>=<id>[@<tamaño>], llegó: ${arg}`);
   const [id, size] = arg.slice(at + 1).split('@');
@@ -100,16 +106,42 @@ function components(mask, width, height) {
   return { labels, parts };
 }
 
+/** El fondo de estudio cambia de brillo muy lentamente, sin color ni bordes marcados. */
+function studioBackground(data, width, height) {
+  const mask = new Uint8Array(width * height).fill(1);
+  const light = new Uint8Array(mask.length);
+  for (let p = 0; p < mask.length; p++) {
+    const i = p * 4;
+    light[p] = Math.min(data[i], data[i + 1], data[i + 2]);
+  }
+  for (let y = Math.floor(height * 0.15); y < height * 0.81; y++) {
+    for (let x = Math.floor(width * 0.1); x < width * 0.9; x++) {
+      const p = y * width + x;
+      const i = p * 4;
+      const color = Math.max(data[i], data[i + 1], data[i + 2]) - light[p];
+      const peak = Math.max(light[p - 3], light[p + 3], light[p - 3 * width], light[p + 3 * width]);
+      const central = Math.abs(x / width - 0.5) < 0.32 && Math.abs(y / height - 0.5) < 0.17;
+      if (
+        light[p] < (lightPiece && central ? 234 : 218) ||
+        color > (lightPiece ? 3 : 8) ||
+        peak - light[p] > 6
+      )
+        mask[p] = 0;
+    }
+  }
+  return mask;
+}
+
 /** Transparencia de cada pixel (0..1) y color sin el tinte del fondo blanco. */
-function alphaFromWhite(data, width, height) {
+async function alphaFromWhite(data, width, height) {
   const size = width * height;
-  const white = new Uint8Array(size);
+  const white = studio ? studioBackground(data, width, height) : new Uint8Array(size);
   const diff = new Uint8Array(size);
   for (let p = 0; p < size; p++) {
     const i = p * 4;
     const min = Math.min(data[i], data[i + 1], data[i + 2]);
     diff[p] = 255 - min;
-    if (min >= WHITE) white[p] = 1;
+    if (!studio && min >= WHITE) white[p] = 1;
   }
   const { labels, parts } = components(white, width, height);
   const holeMin = size * HOLE_MIN_FRACTION;
@@ -120,12 +152,16 @@ function alphaFromWhite(data, width, height) {
    * es un brillo de la pieza (metal pulido) y se queda.
    */
   function isHole(id) {
+    let darkness = 0;
+    let squares = 0;
     let x0 = width;
     let y0 = height;
     let x1 = 0;
     let y1 = 0;
     for (let p = 0; p < size; p++) {
       if (labels[p] !== id) continue;
+      darkness += diff[p];
+      squares += diff[p] ** 2;
       const x = p % width;
       const y = (p - x) / width;
       if (x < x0) x0 = x;
@@ -133,6 +169,13 @@ function alphaFromWhite(data, width, height) {
       if (y < y0) y0 = y;
       if (y > y1) y1 = y;
     }
+    const area = parts[id - 1].area;
+    const mean = darkness / area;
+    // El fondo de los huecos es mucho más uniforme que un brillo en el metal.
+    const variance = squares / area - mean ** 2;
+    const small = area < size * 0.0035;
+    const slender = Math.max(x1 - x0, y1 - y0) > 2 * Math.min(x1 - x0, y1 - y0);
+    if (studio && (mean > 21 || variance > 20 || (small && slender))) return false;
     const R = HOLE_RIM;
     let sum = 0;
     let count = 0;
@@ -158,9 +201,22 @@ function alphaFromWhite(data, width, height) {
         }
       }
     }
-    return count > 0 && sum / count >= HOLE_RIM_DARKNESS;
+    if (studio && small && mean > 6 && sum / count < 95) return false;
+    return count > 0 && sum / count >= (lightPiece ? 42 : HOLE_RIM_DARKNESS);
   }
   const background = (p) => labels[p] > 0 && isBgPart[labels[p] - 1];
+
+  if (studio) {
+    // Se suaviza después de cerrar los brillos para no romper contornos muy claros.
+    const mask = Buffer.alloc(size);
+    for (let p = 0; p < size; p++) if (!background(p)) mask[p] = 255;
+    const smooth = await sharp(mask, { raw: { width, height, channels: 1 } })
+      .greyscale()
+      .blur(2)
+      .raw()
+      .toBuffer();
+    return Float32Array.from(smooth, (value) => Math.max(0, Math.min(1, (value - 145) / 50)));
+  }
 
   const alpha = new Float32Array(size);
   for (let p = 0; p < size; p++) {
@@ -206,7 +262,7 @@ for (const { file, id, size: sizeArg } of pairs) {
     alpha = new Float32Array(size);
     for (let p = 0; p < size; p++) alpha[p] = data[p * 4 + 3] / 255;
   } else {
-    alpha = alphaFromWhite(data, width, height);
+    alpha = await alphaFromWhite(data, width, height);
   }
 
   // Sólo la pieza: fuera el polvo y los reflejos sueltos
@@ -214,7 +270,7 @@ for (const { file, id, size: sizeArg } of pairs) {
   for (let p = 0; p < size; p++) if (alpha[p] >= 0.5) solid[p] = 1;
   const { labels, parts } = components(solid, width, height);
   const largest = Math.max(...parts.map((part) => part.area));
-  const keep = parts.map((part) => part.area >= largest * SPECK_FRACTION);
+  const keep = parts.map((part) => part.area >= largest * (studio ? 1 : SPECK_FRACTION));
   let x0 = width;
   let y0 = height;
   let x1 = -1;
@@ -241,7 +297,7 @@ for (const { file, id, size: sizeArg } of pairs) {
     for (let x = 0; x < w; x++) {
       const p = (y0 + y) * width + x0 + x;
       // Pixel suelto lejos de la pieza (componente descartada): transparente
-      const loose = labels[p] && !keep[labels[p] - 1];
+      const loose = (studio || labels[p]) && !keep[labels[p] - 1];
       const a = loose ? 0 : alpha[p];
       const o = (y * w + x) * 4;
       if (a > 0) {
@@ -256,12 +312,14 @@ for (const { file, id, size: sizeArg } of pairs) {
   // Misma área que en el catálogo (a escala) con la proporción de la foto nueva
   const ratio = h / w;
   const catalogW = Math.max(1, Math.round(Math.sqrt(area / ratio)));
-  const catalogH = Math.max(1, Math.round(catalogW * ratio));
-  const scale = Math.min(1, MAX_SIDE / Math.max(catalogW, catalogH));
+  const catalogH = Math.max(1, Math.round(Math.sqrt(area * ratio)));
+  // La resolución de la textura es independiente del tamaño físico en el forro.
   await sharp(out, { raw: { width: w, height: h, channels: 4 } })
     .resize({
-      width: Math.max(1, Math.round(catalogW * scale)),
-      height: Math.max(1, Math.round(catalogH * scale)),
+      width: MAX_SIDE,
+      height: MAX_SIDE,
+      fit: 'inside',
+      withoutEnlargement: true,
       kernel: 'lanczos3',
     })
     .webp({ quality: 88, alphaQuality: 95, effort: 6 })
@@ -269,7 +327,7 @@ for (const { file, id, size: sizeArg } of pairs) {
 
   manifest[id] = { w: catalogW, h: catalogH };
   console.log(
-    `${id.padEnd(28)} ${transparent ? 'transparente' : 'fondo blanco'}  foto ${w}x${h}  ` +
+    `${id.padEnd(28)} ${transparent ? 'transparente' : studio ? 'estudio' : 'fondo blanco'}  foto ${w}x${h}  ` +
       `${old ? `${old.w}x${old.h}` : `nuevo (${sizeArg})`} -> ${catalogW}x${catalogH}`,
   );
 }

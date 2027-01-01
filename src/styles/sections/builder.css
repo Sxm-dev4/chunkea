@@ -8,6 +8,8 @@
 }
 
 .builder-grid {
+  --stage-height: clamp(170px, 30vh, 300px);
+
   display: grid;
   gap: 20px;
   align-items: start;
@@ -34,7 +36,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: clamp(210px, 30vh, 300px);
+  height: var(--stage-height);
   padding: 12px;
   overflow: hidden;
   background: linear-gradient(160deg, var(--lila-3), var(--lila-2));
@@ -47,7 +49,7 @@
   .controls::after {
     content: '';
     display: block;
-    height: calc(clamp(210px, 30vh, 300px) + 40px);
+    height: calc(var(--stage-height) + 40px);
     margin-top: -16px;
     pointer-events: none;
   }
@@ -217,6 +219,7 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .step {
@@ -500,24 +503,17 @@
 
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
   padding-bottom: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-@media (min-width: 900px) {
-  .filters {
-    flex-wrap: wrap;
-    overflow: visible;
-  }
 }
 
 .filter {
   flex: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   padding: 7px 13px 7px 6px;
   font-size: 0.88rem;
@@ -769,6 +765,22 @@
   box-shadow: none;
 }
 
+.summary .btn:focus-visible,
+.order-bar .btn:focus-visible {
+  outline-color: var(--crema);
+}
+
+@container (max-width: 350px) {
+  .summary .btn {
+    padding-inline: 8px;
+    font-size: 0.94rem;
+  }
+
+  .summary-price {
+    font-size: 1.65rem;
+  }
+}
+
 .summary-note {
   margin-top: 10px;
   font-size: 0.82rem;
@@ -792,6 +804,25 @@
 .filters-size .filter {
   padding: 5px 12px;
   font-size: 0.84rem;
+}
+
+/* En columnas estrechas, todas las opciones quedan a la vista sin deslizar. */
+@container (max-width: 480px) {
+  .filters:not(.filters-size) .filter {
+    flex: 1 1 calc(50% - 4px);
+    padding-inline: 6px;
+  }
+
+  .filters-label {
+    flex-basis: 100%;
+  }
+
+  .filters-size .filter {
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding-inline: 6px;
+    gap: 4px;
+  }
 }
 
 /* Punto grande y punto pequeño: se entiende el tamaño sin leer */

@@ -92,21 +92,25 @@ function mountOrdering(store: BuilderStore, toast: (html: string) => void, confe
     .forEach((b) => b.addEventListener('click', order));
 }
 
-/** Barra fija de pedido en móvil: visible sólo mientras se usa el armador. */
+/** En móvil el resumen sustituye a la barra fija en cuanto entra en pantalla. */
 function mountOrderBar(): void {
   const bar = document.getElementById('orderBar');
-  const builder = document.getElementById('arma');
-  if (!bar || !builder || !('IntersectionObserver' in window)) return;
+  const summary = document.getElementById('summary');
+  if (!bar || !summary || !('IntersectionObserver' in window)) return;
   const button = bar.querySelector<HTMLButtonElement>('button');
-  new IntersectionObserver(
-    ([entry]) => {
-      const visible = !!entry?.isIntersecting;
-      bar.classList.toggle('show', visible);
-      bar.toggleAttribute('inert', !visible);
-      if (button) button.tabIndex = visible ? 0 : -1;
-    },
-    { rootMargin: '-30% 0px -30% 0px' },
-  ).observe(builder);
+  const inView = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) inView.add(target);
+      else inView.delete(target);
+    }
+    const visible = inView.size > 0 && !inView.has(summary);
+    bar.classList.toggle('show', visible);
+    bar.toggleAttribute('inert', !visible);
+    if (button) button.tabIndex = visible ? 0 : -1;
+  });
+  document.querySelectorAll('#arma .step').forEach((step) => observer.observe(step));
+  observer.observe(summary);
 }
 
 export function initApp(): void {
