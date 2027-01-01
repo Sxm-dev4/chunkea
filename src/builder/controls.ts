@@ -12,6 +12,8 @@ import {
 import { OTHER_PHONE, PHONES, getPhone, phoneColor, phoneLook } from '../data/phones';
 import { escapeHtml } from '../lib/html';
 import { requireEl } from '../lib/env';
+import { changeSize } from './confirm';
+import { matchesSearch } from '../data/search';
 import { formatCOP } from './money';
 import type { BuilderState, BuilderStore } from './store';
 
@@ -64,6 +66,41 @@ export function mountControls(store: BuilderStore, root: HTMLElement = document.
   });
 
   /* ---------- Filtros ---------- */
+  const search = requireEl<HTMLInputElement>('#search', root);
+  const topic = requireEl<HTMLSelectElement>('#topic', root);
+  const results = requireEl('#results', root);
+  const reset = requireEl('#resetFilters', root);
+  const apply = () => store.search(search.value, topic.value);
+  search.addEventListener('input', apply);
+  topic.addEventListener('change', apply);
+  reset.addEventListener('click', () => {
+    store.resetFilters();
+    search.focus({ preventScroll: true });
+  });
+  store.subscribe((state, event) => {
+    if (event.type !== 'filter-changed' && event.type !== 'init') return;
+    search.value = state.query;
+    topic.value = state.topic;
+    let count = 0;
+    let available = false;
+    CHUNKIS.forEach((c, i) => {
+      const item = pickItems[i];
+      if (!item) return;
+      item.hidden =
+        (state.filter !== 'todos' && c.category !== state.filter) ||
+        (state.sizeFilter !== 'todos' && chunkSize(c.id) !== state.sizeFilter) ||
+        !matchesSearch(c, state.query, state.topic);
+      if (!item.hidden) {
+        count++;
+        if (!c.soldOut) available = true;
+      }
+    });
+    reset.hidden = !state.query && !state.topic && state.filter === 'todos' && state.sizeFilter === 'todos';
+    results.textContent = count ? count + (count === 1 ? ' resultado' : ' resultados') : 'Sin resultados';
+    requireEl<HTMLButtonElement>('#btnRandom', root).disabled = !available;
+    picker.hidden = count === 0;
+    if (event.type === 'filter-changed') picker.scrollTop = 0;
+  });
   filterButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
       if (isCategoryFilter(btn.dataset.cat)) store.setFilter(btn.dataset.cat);
@@ -78,7 +115,7 @@ export function mountControls(store: BuilderStore, root: HTMLElement = document.
   /* ---------- Tamaño (radio group con flechas) ---------- */
   sizeButtons.forEach((btn) =>
     btn.addEventListener('click', () => {
-      if (isSizeId(btn.dataset.size)) store.setSize(btn.dataset.size);
+      if (isSizeId(btn.dataset.size)) void changeSize(store, btn.dataset.size);
     }),
   );
   const sizeGroup = sizeButtons[0]?.parentElement;
@@ -105,10 +142,13 @@ export function mountControls(store: BuilderStore, root: HTMLElement = document.
         return `<optgroup label="${escapeHtml(family)}">${options}</optgroup>`;
       })
       .join('') +
-    `<option value="${OTHER_PHONE}">Otro celular (Samsung, Xiaomi…)</option>`;
+    `<option value="${OTHER_PHONE}">Otro celular</option>`;
   phoneSelect.addEventListener('change', () => {
     phoneSelect.closest('.field')?.classList.remove('invalid');
-    store.setPhone(phoneSelect.value || null);
+    const next = phoneSelect.value || null;
+    const state = store.getState();
+    phoneSelect.value = state.phoneId ?? '';
+    void changeSize(store, getPhone(next)?.size ?? state.size, next);
   });
 
   /* ---------- Color del iPhone ---------- */
@@ -202,9 +242,7 @@ export function mountControls(store: BuilderStore, root: HTMLElement = document.
       const n = perId.get(item.dataset.id ?? '') ?? 0;
       item.classList.toggle('has', n > 0);
       item.classList.toggle('big-blocked', bigFull && item.dataset.chunkSize === 'grande');
-      item.hidden =
-        (state.filter !== 'todos' && item.dataset.cat !== state.filter) ||
-        (state.sizeFilter !== 'todos' && item.dataset.chunkSize !== state.sizeFilter);
+
       const badge = item.querySelector('.pick-count');
       if (badge) badge.textContent = String(n);
     });
@@ -218,6 +256,13 @@ export function mountControls(store: BuilderStore, root: HTMLElement = document.
     sumTitle.textContent = product.name;
     sumSub.textContent = COPY.charmsLabel(count) + (state.model ? ` · ${state.model}` : '');
     sumPrice.textContent = formatCOP(product.price);
+    requireEl<HTMLButtonElement>('#btnUndo', root).disabled = !store.canUndo();
+    requireEl<HTMLButtonElement>('#btnClear', root).disabled = !count;
+    requireEl('#barOrder', root).textContent = !state.model
+      ? 'Elige tu celular'
+      : count
+        ? 'Pedir por WhatsApp'
+        : 'Escoge tus chunks';
     barPrice.textContent = formatCOP(product.price);
     barCount.textContent = `${count}/${product.maxCharms} chunks`;
   };

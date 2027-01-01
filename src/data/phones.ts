@@ -1,4 +1,5 @@
 import { DEFAULT_SIZE, type SizeId } from '../config/site';
+import genericCase from '../assets/cases/otro.svg?no-inline';
 import renders from './caseRenders.json';
 import iphones from './iphones.json';
 
@@ -71,7 +72,7 @@ export const GENERIC_RENDER: Readonly<Record<SizeId, string>> = {
 
 /** Render a mostrar para la elección actual. */
 export const renderIdFor = (phoneId: string | null, size: SizeId = DEFAULT_SIZE): string =>
-  getPhone(phoneId)?.id ?? GENERIC_RENDER[size];
+  phoneId === OTHER_PHONE ? OTHER_PHONE : (getPhone(phoneId)?.id ?? GENERIC_RENDER[size]);
 
 export type PhoneFinish = 'brillante' | 'mate';
 export type FrameMetal = 'aluminio' | 'acero' | 'titanio' | 'titanio-pulido';
@@ -144,9 +145,11 @@ const images = import.meta.glob<string>('../assets/cases/*.webp', {
  * los demás van en `<modelo>--<color>.webp` y, si alguno falta, se muestra la principal.
  */
 export const caseImageUrl = (renderId: string, colorId: string | null = null): string =>
-  (colorId ? images[`../assets/cases/${renderId}--${colorId}.webp`] : undefined) ??
-  images[`../assets/cases/${renderId}.webp`] ??
-  '';
+  renderId === OTHER_PHONE
+    ? genericCase
+    : ((colorId ? images[`../assets/cases/${renderId}--${colorId}.webp`] : undefined) ??
+      images[`../assets/cases/${renderId}.webp`] ??
+      '');
 
 /** Dónde está el forro dentro de la imagen (fracciones 0–1 desde arriba a la izquierda). */
 export const caseBox = (renderId: string): Box =>
@@ -155,6 +158,7 @@ export const caseBox = (renderId: string): Box =>
 /** Módulo de cámara en % del forro: ahí no se pueden poner chunkis. */
 export function cameraZoneFor(renderId: string): Box {
   const info = RENDERS[renderId];
+  if (renderId === OTHER_PHONE) return { x0: 5, x1: 31, y0: 2, y1: 29 };
   if (!info) return { x0: 8, x1: 50.7, y0: 3.7, y1: 25 };
   const { case: c, camera: m } = info;
   const width = c.x1 - c.x0;

@@ -102,7 +102,7 @@ describe('carrusel de reseñas', () => {
     }
   });
 
-  it('se desliza solo a la velocidad de la cinta, también con el ratón encima', () => {
+  it('se desliza solo a la velocidad de la cinta, y se pausa con el ratón encima', () => {
     vi.useFakeTimers({
       toFake: [
         'setTimeout',
@@ -127,8 +127,11 @@ describe('carrusel de reseñas', () => {
 
       const enter = new Event('pointerenter');
       Object.assign(enter, { pointerType: 'mouse' });
-      el.dispatchEvent(enter);
+      track.dispatchEvent(enter);
       const before = track.scrollLeft;
+      vi.advanceTimersByTime(1000);
+      expect(track.scrollLeft).toBe(before);
+      track.dispatchEvent(new Event('pointerleave'));
       vi.advanceTimersByTime(1000);
       expect(track.scrollLeft).toBeGreaterThan(before);
 

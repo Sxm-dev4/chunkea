@@ -74,18 +74,18 @@ export async function mountScene(
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   camera.position.set(0, 0, 4.4);
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
   key.position.set(1.6, 2.4, 4.2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 10 });
   key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.01;
-  key.shadow.radius = 5;
+  key.shadow.normalBias = 0.004;
+  key.shadow.radius = 3;
   const rim = new THREE.DirectionalLight(0xf179ea, 0.8);
   rim.position.set(-3, 1.5, -2.5);
   // Los chunkis son de metal: con la luz ambiente y el estudio tenue necesitan su propia luz
-  const fill = new THREE.DirectionalLight(0xffffff, 1.2);
+  const fill = new THREE.DirectionalLight(0xffffff, 1.05);
   fill.position.set(-2, -0.5, 4);
   scene.add(key, rim, fill, new THREE.AmbientLight(0xffffff, 0.15));
 

@@ -51,6 +51,9 @@ test.describe('Landing', () => {
   test('las reseñas sólo se muestran cuando hay reseñas', async ({ page }) => {
     await page.goto('/');
     const section = page.locator('#resenas');
+    await expect(section.getByRole('heading', { name: /Fotos de clientes|Ideas para tu forro/ })).toHaveCount(
+      0,
+    );
     const cards = await section.locator('.review').count();
     if (cards === 0) await expect(section).toBeHidden();
     else await expect(section).toBeVisible();
@@ -139,14 +142,56 @@ test.describe('Armador', () => {
     expect(text).toContain('*Total:* $55.000');
   });
 
-  test('al cambiar a pequeño recorta a 9 y avisa', async ({ page }) => {
+  test('al cambiar a pequeño deja elegir qué quitar y permite deshacer', async ({ page }) => {
     await page.locator('#btnRandom').dispatchEvent('click');
     await expect(page.locator('#countNow')).toHaveText('13');
     await page.locator('[data-size="pequeno"]').click();
+    await expect(page.locator('#confirmAction')).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#countNow')).toHaveText('13');
+    await page.locator('[data-size="pequeno"]').click();
+    for (let i = 0; i < 4; i++) await page.locator('.remove-options button').nth(i).click();
+    await page.locator('#confirmAction').click();
     await expect(page.locator('#countNow')).toHaveText('9');
     await expect(page.locator('#countMax')).toHaveText('9');
     await expect(page.locator('#toast')).toContainText('Quitamos 4');
     await expect(page.locator('#sumPrice')).toHaveText('$55.000');
+    await page.locator('#btnUndo').click();
+    await expect(page.locator('#countNow')).toHaveText('13');
+  });
+
+  test('comparte la composición por WhatsApp y guarda una imagen', async ({ page }) => {
+    await page.locator('#phone').selectOption('iphone-15');
+    await page.locator('[data-combo="0"]').dispatchEvent('click');
+    await page.locator('#btnOrder').dispatchEvent('click');
+    await expect.poll(() => openedUrls(page)).toHaveLength(1);
+    const message = new URL((await openedUrls(page))[0]!).searchParams.get('text');
+    const url = message?.split('\n').find((line) => line.includes('#diseno='));
+    expect(url).toBeTruthy();
+    await page.locator('#btnClear').click();
+    await expect(page.locator('#confirmTitle')).toHaveText('¿Vaciar el forro?');
+    await page.locator('#confirmAction').click();
+    await expect(page.locator('#countNow')).toHaveText('0');
+    await page.goto(url!);
+    await page.locator('#confirmAction').click();
+    await expect(page.locator('#countNow')).toHaveText('9');
+    const pending = page.waitForEvent('download');
+    await page.locator('#downloadDesign').dispatchEvent('click');
+    const file = await pending;
+    expect(file.suggestedFilename()).toBe('mi-chunkea.png');
+    expect(await file.failure()).toBeNull();
+  });
+
+  test('busca sin tildes y combina los filtros', async ({ page }) => {
+    await page.locator('#topic').selectOption('nuevos');
+    await expect(page.locator('.pick-wrap:not([hidden])')).toHaveCount(18);
+    await page.locator('#search').fill('corazon');
+    await expect(page.locator('.pick-wrap:not([hidden])')).toHaveCount(2);
+    await page.locator('#search').fill('ninguno');
+    await expect(page.locator('#results')).toHaveText('Sin resultados');
+    await page.locator('#resetFilters').dispatchEvent('click');
+    await expect(page.locator('#search')).toHaveValue('');
+    await expect(page.locator('#topic')).toHaveValue('');
   });
 
   test('filtra el catálogo por categoría', async ({ page }) => {

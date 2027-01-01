@@ -236,3 +236,70 @@
   background: var(--lila-3);
   box-shadow: none;
 }
+
+.chunkea-dialog {
+  width: min(94vw, 490px);
+  max-height: 90dvh;
+  padding: clamp(14px, 4vw, 24px);
+  color: var(--tinta);
+  background: var(--crema);
+  border: 2px solid var(--tinta);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-pop);
+}
+
+.chunkea-dialog::backdrop {
+  background: rgb(42 15 36 / 55%);
+}
+
+body:has(.chunkea-dialog[open]) {
+  overflow: hidden;
+}
+
+.chunkea-dialog h3 {
+  font-size: 1.55rem;
+}
+
+.chunkea-dialog p {
+  margin: 12px 0 18px;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.remove-options:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 45dvh;
+  overflow: auto;
+  margin-bottom: 12px;
+  padding: 5px;
+}
+
+.remove-options button {
+  cursor: pointer;
+  background: white;
+  border: 2px solid var(--lila-2);
+  border-radius: var(--r-sm);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  padding: 6px 2px;
+}
+
+.remove-options img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  margin: 0 auto 5px;
+}
+
+.remove-options [aria-pressed='true'] {
+  border-color: var(--fucsia-d);
+  background: var(--rosa);
+  text-decoration: line-through;
+}

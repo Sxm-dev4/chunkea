@@ -3,7 +3,7 @@ import { chunkiAspect, chunkiPiecePhoto } from '../../data/chunkis';
 
 /**
  * Chunki 3D: la foto real recortada sobre una lámina, con capas oscuras detrás que le dan
- * canto cuando se gira el forro. La foto ya trae su luz, así que no la vuelve a iluminar.
+ * canto cuando se gira el forro. La emisión conserva la luz de la foto y el brillo responde al giro.
  */
 
 const loader = new THREE.TextureLoader();
@@ -12,9 +12,9 @@ const textures = new Map<string, THREE.Texture>();
 const templates = new Map<string, THREE.Group>();
 
 /** Grosor del chunki en proporción a su ancho y número de capas del canto. */
-const THICKNESS = 0.07;
+const THICKNESS = 0.055;
 const EDGE_LAYERS = 3;
-const EDGE_COLOR = 0x2a2328;
+const EDGE_COLOR = 0x9c909a;
 /** Pixels con menos opacidad que esto no se dibujan (ni proyectan sombra). */
 const ALPHA_CUTOFF = 0.5;
 
@@ -41,6 +41,7 @@ export function charmTemplate(id: string): THREE.Group {
     map: texture,
     color: EDGE_COLOR,
     alphaTest: ALPHA_CUTOFF,
+    alphaToCoverage: true,
     side: THREE.DoubleSide,
   });
   for (let i = 0; i < EDGE_LAYERS; i++) {
@@ -52,7 +53,17 @@ export function charmTemplate(id: string): THREE.Group {
 
   const front = new THREE.Mesh(
     plane,
-    new THREE.MeshBasicMaterial({ map: texture, alphaTest: ALPHA_CUTOFF, toneMapped: false }),
+    new THREE.MeshPhongMaterial({
+      map: texture,
+      color: 0x616161,
+      emissive: 0xefefef,
+      emissiveMap: texture,
+      specular: 0x161616,
+      shininess: 38,
+      alphaToCoverage: true,
+      alphaTest: ALPHA_CUTOFF,
+      toneMapped: false,
+    }),
   );
   front.scale.set(1, aspect, 1);
   front.position.z = THICKNESS;

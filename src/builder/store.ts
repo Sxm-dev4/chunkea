@@ -1,5 +1,6 @@
 import { DEFAULT_SIZE, MAX_BIG_CHUNKS, PRODUCTS, isSizeId, type SizeId } from '../config/site';
 import { CHUNKIS, chunkSize, isAvailable, type CategoryFilter, type ChunkSizeFilter } from '../data/chunkis';
+import { matchesSearch } from '../data/search';
 import type { Combo } from '../data/combos';
 import { OTHER_PHONE, PHONES, cameraZoneFor, getPhone, phoneLook, renderIdFor } from '../data/phones';
 import { defaultRng, randomBetween, type Rng } from '../lib/random';
@@ -24,6 +25,8 @@ export interface BuilderState {
   model: string;
   charms: PlacedCharm[];
   filter: CategoryFilter;
+  query: string;
+  topic: string;
   /** Filtro del catálogo por tamaño del chunk. */
   sizeFilter: ChunkSizeFilter;
   /** Chunk tocado en el forro (para girarlo o quitarlo); no se guarda. */
@@ -51,7 +54,7 @@ export type Listener = (state: Readonly<BuilderState>, event: BuilderEvent) => v
 export const STORAGE_KEY = 'chunkea-diseno-v1';
 const MAX_MODEL_LENGTH = 40;
 
-interface SavedDesign {
+export interface SavedDesign {
   size: SizeId;
   phoneId: string | null;
   phoneColor: string | null;
@@ -130,6 +133,8 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
     model: '',
     charms: [],
     filter: 'todos',
+    query: '',
+    topic: '',
     sizeFilter: 'todos',
     selectedUid: null,
   };
@@ -149,19 +154,27 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
   const overBigLimit = (id: string): boolean => chunkSize(id) === 'grande' && bigCount() >= MAX_BIG_CHUNKS;
   const cameraZone = () => cameraZoneFor(renderIdFor(state.phoneId, state.size));
 
-  const persist = (): void => {
-    const design: SavedDesign = {
-      size: state.size,
-      phoneId: state.phoneId,
-      phoneColor: state.phoneColor,
-      model: state.model,
-      charms: state.charms.map(({ id, x, y, r }) => ({ id, x, y, r })),
-    };
-    storage.set(STORAGE_KEY, JSON.stringify(design));
-  };
-
+  const snapshot = (): SavedDesign => ({
+    size: state.size,
+    phoneId: state.phoneId,
+    phoneColor: state.phoneColor,
+    model: state.model,
+    charms: state.charms.map(({ id, x, y, r }) => ({ id, x, y, r })),
+  });
+  const history: SavedDesign[] = [];
+  let previous = snapshot();
+  let typing = false;
   const emit = (event: BuilderEvent): void => {
-    if (!['filter-changed', 'rejected', 'init', 'selected'].includes(event.type)) persist();
+    if (!['filter-changed', 'rejected', 'init', 'selected'].includes(event.type)) {
+      const next = snapshot();
+      if (JSON.stringify(next) !== JSON.stringify(previous)) {
+        if (!(typing && event.type === 'model-changed')) history.push(previous);
+        if (history.length > 40) history.shift();
+        typing = event.type === 'model-changed';
+        previous = next;
+        storage.set(STORAGE_KEY, JSON.stringify(next));
+      }
+    }
     listeners.forEach((fn) => fn(state, event));
   };
 
@@ -174,12 +187,25 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
     return uid;
   };
 
-  /** Vuelve a ubicar todos los chunkis en las posiciones sugeridas del tamaño actual. */
-  const relayout = (ids: readonly string[]): void => {
-    state.charms = [];
+  function restore(design: SavedDesign): void {
+    Object.assign(state, design, {
+      selectedUid: null,
+      charms: design.charms.map((c) => ({ ...c, uid: uidSeq++ })),
+    });
+    previous = snapshot();
+    typing = false;
+    storage.set(STORAGE_KEY, JSON.stringify(previous));
+    emit({ type: 'init' });
+  }
+
+  function fitCharms(remove: readonly number[]): number {
+    const before = state.charms.length;
+    state.charms = state.charms.filter((c) => !remove.includes(c.uid)).slice(0, maxCharms());
+    const zone = cameraZone();
+    for (const c of state.charms) Object.assign(c, clampToCase(c, zone));
     state.selectedUid = null;
-    ids.forEach((id) => place(id));
-  };
+    return before - state.charms.length;
+  }
 
   const removeCharm = (uid: number): void => {
     const index = state.charms.findIndex((c) => c.uid === uid);
@@ -190,6 +216,17 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
   };
 
   return {
+    canUndo: () => history.length > 0,
+    undo(): void {
+      const design = history.pop();
+      if (design) restore(design);
+    },
+    importDesign(design: SavedDesign): void {
+      if (JSON.stringify(previous) === JSON.stringify(design)) return;
+      history.push(previous);
+      if (history.length > 40) history.shift();
+      restore(design);
+    },
     getState: (): Readonly<BuilderState> => state,
     /** Cuántos chunks grandes lleva el forro. */
     bigCount,
@@ -259,32 +296,18 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
     },
 
     /** Elige el celular: un iPhone define solo el tamaño y el modelo. */
-    setPhone(id: string | null): void {
+    setPhone(id: string | null, remove: readonly number[] = []): void {
       if (id === state.phoneId) return;
       const phone = getPhone(id);
-      const previousSize = state.size;
-      const wasListed = !!getPhone(state.phoneId);
       state.phoneId = phone || id === OTHER_PHONE ? id : null;
       state.phoneColor = null; // cada modelo tiene sus colores
       if (phone) {
         state.size = phone.size;
         state.model = phone.name;
-      } else if (wasListed) {
+      } else {
         state.model = '';
       }
-      const ids = state.charms.map((c) => c.id);
-      const trimmed = Math.max(0, ids.length - maxCharms());
-      if (state.size !== previousSize) {
-        relayout(ids.slice(0, maxCharms()));
-      } else {
-        // Mismo tamaño, otra cámara: sólo se mueven los chunkis que quedarían encima
-        for (const charm of state.charms) {
-          const pos = clampToCase(charm, cameraZone());
-          charm.x = pos.x;
-          charm.y = pos.y;
-        }
-      }
-      emit({ type: 'phone-changed', trimmed });
+      emit({ type: 'phone-changed', trimmed: fitCharms(remove) });
     },
 
     /** Elige el color del iPhone (sólo cambia cómo se ve; el forro es transparente). */
@@ -295,7 +318,7 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
       emit({ type: 'color-changed' });
     },
 
-    setSize(size: SizeId): void {
+    setSize(size: SizeId, remove: readonly number[] = []): void {
       if (size === state.size) return;
       // Un iPhone tiene su tamaño: elegir otro significa que ya no es ese celular
       if (getPhone(state.phoneId)) {
@@ -304,10 +327,7 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
         state.model = '';
       }
       state.size = size;
-      const ids = state.charms.map((c) => c.id);
-      const trimmed = Math.max(0, ids.length - maxCharms());
-      relayout(ids.slice(0, maxCharms()));
-      emit({ type: 'size-changed', trimmed });
+      emit({ type: 'size-changed', trimmed: fitCharms(remove) });
     },
 
     setModel(model: string): void {
@@ -317,6 +337,17 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
       emit({ type: 'model-changed' });
     },
 
+    search(query: string, topic: string): void {
+      state.query = query;
+      state.topic = topic;
+      emit({ type: 'filter-changed' });
+    },
+    resetFilters(): void {
+      state.filter = 'todos';
+      state.sizeFilter = 'todos';
+      state.query = state.topic = '';
+      emit({ type: 'filter-changed' });
+    },
     setFilter(filter: CategoryFilter): void {
       if (filter === state.filter) return;
       state.filter = filter;
@@ -335,7 +366,8 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
         (c) =>
           !c.soldOut &&
           (state.filter === 'todos' || c.category === state.filter) &&
-          (state.sizeFilter === 'todos' || chunkSize(c.id) === state.sizeFilter),
+          (state.sizeFilter === 'todos' || chunkSize(c.id) === state.sizeFilter) &&
+          matchesSearch(c, state.query, state.topic),
       );
       const free = maxCharms() - state.charms.length;
       if (free <= 0 || pool.length === 0) {
@@ -363,10 +395,21 @@ export function createBuilderStore({ storage = browserStorage, rng = defaultRng 
       emit({ type: 'cleared' });
     },
 
-    loadCombo(combo: Combo): void {
-      // Si ya eligió su iPhone se respeta: el combo se adapta a lo que le cabe
-      state.size = getPhone(state.phoneId)?.size ?? combo.size;
-      relayout(combo.items);
+    loadCombo(combo: Combo, omitted: readonly number[] = []): void {
+      if (!state.phoneId) state.size = combo.size;
+      state.charms = [];
+      state.selectedUid = null;
+      const zone = cameraZone();
+      combo.items.forEach((id, i) => {
+        if (omitted.includes(i) || state.charms.length >= maxCharms()) return;
+        const coords = combo.layout[i];
+        if (!coords || !isAvailable(id) || overBigLimit(id)) return;
+        const [x, y, r] = coords;
+        // En los modelos con isla de cámara horizontal se reserva la franja superior.
+        const top = zone.y1 + 7;
+        const point = clampToCase({ x, y: zone.x1 > 70 ? top + ((y - 10) * (90 - top)) / 80 : y }, zone);
+        state.charms.push({ uid: uidSeq++, id, ...point, r });
+      });
       emit({ type: 'combo-loaded', name: combo.name });
     },
   };

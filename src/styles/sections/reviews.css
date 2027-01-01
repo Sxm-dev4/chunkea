@@ -121,7 +121,7 @@
   align-items: center;
   margin: 0;
   padding: 20px 0 24px;
-  font-size: 1.25rem;
+  font-size: 1.32rem;
   font-weight: 500;
   line-height: 1.5;
   color: var(--tinta);
@@ -129,7 +129,7 @@
 }
 
 .review-photo + .review-text {
-  font-size: 1.1rem;
+  font-size: 1.22rem;
 }
 
 .review-name {
@@ -171,6 +171,6 @@
 
   .review-text {
     padding: 18px 0 20px;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
   }
 }
