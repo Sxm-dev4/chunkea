@@ -446,7 +446,10 @@
           <div class="section-head">
             <p class="eyebrow">¿Sin ideas? Tranqui</p>
             <h2 id="inspo-title">Inspírate</h2>
-            <p>Toca un combo para cargarlo en el armador y cambiarlo a tu gusto.</p>
+            <p>
+              Elige un combo y hazlo tuyo. Las piezas pueden variar según el catálogo y el modelo de tu
+              celular.
+            </p>
           </div>
           <div class="inspo-grid" id="inspoGrid"></div>
         </div>
@@ -474,6 +477,15 @@
             <div class="stage-wrap">
               <div class="stage">
                 <div class="stage-glow"></div>
+                <button
+                  type="button"
+                  class="tool zoom-stage"
+                  id="zoomStage"
+                  aria-expanded="false"
+                  aria-controls="device"
+                >
+                  Ampliar
+                </button>
                 <div class="device" id="device">
                   <div class="device-art" id="deviceArt"></div>
                   <div
@@ -579,7 +591,8 @@
                   />
                 </div>
                 <p class="help" id="model-help">
-                  ¿No ves tu celular? Elige «Otro celular» y te confirmamos el tamaño por WhatsApp
+                  Para Samsung, Xiaomi y otras marcas verás un celular de referencia. Confirmamos el tamaño
+                  por WhatsApp.
                   <i data-ico="chat"></i>
                 </p>
               </fieldset>
@@ -636,10 +649,35 @@
                 <p class="help size-help">
                   Hay chunks grandes y pequeños: puedes poner máximo 3 grandes por forro y el resto, pequeños.
                 </p>
+                <div class="catalog-search">
+                  <input
+                    type="search"
+                    placeholder="Buscar chunks"
+                    aria-label="Buscar chunks"
+                    id="search"
+                    maxlength="60"
+                  />
+                  <select id="topic" aria-label="Tema del chunk">
+                    <option value="">Temas</option>
+                    <option value="nuevos">Nuevos</option>
+                    <option value="corazones">Corazones</option>
+                    <option value="animales">Animales</option>
+                    <option value="comida">Comida</option>
+                    <option value="simbolos">Símbolos</option>
+                    <option value="accesorios">Accesorios</option>
+                  </select>
+                </div>
+                <div class="catalog-results">
+                  <span id="results" role="status"></span>
+                  <button type="button" id="resetFilters" hidden>Quitar filtros</button>
+                </div>
                 <ul class="picker" id="picker" aria-label="Catálogo de chunks"></ul>
                 <div class="quick">
                   <button type="button" class="btn btn-sm btn-outline" id="btnRandom">
                     <span class="ai-badge"><span class="ai" data-ai="magic-box"></span></span> Sorpréndeme
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline" id="btnUndo" disabled>
+                    ↶ Deshacer
                   </button>
                   <button type="button" class="btn btn-sm btn-outline" id="btnClear">
                     <span class="ai-badge"><span class="ai" data-ai="delete"></span></span> Vaciar
@@ -655,6 +693,21 @@
                   </div>
                   <p class="summary-price" id="sumPrice">$60.000</p>
                 </div>
+                <div class="design-actions">
+                  <button type="button" id="shareDesign" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <path d="m9 10 6-4m-6 8 6 4" /></svg
+                    >Compartir
+                  </button>
+                  <button type="button" id="downloadDesign" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+                    >Descargar
+                  </button>
+                </div>
                 <button type="button" class="btn btn-wa btn-lg btn-block" id="btnOrder" data-order>
                   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
                     <path
@@ -665,7 +718,8 @@
                   Pedir mi Chunky por WhatsApp
                 </button>
                 <p class="summary-note">
-                  Te llega tu diseño en el mensaje y coordinamos pago y envío <i data-ico="heart"></i>
+                  El mensaje incluye el enlace a tu diseño. Coordinamos pago y envío por WhatsApp.
+                  <i data-ico="heart"></i>
                 </p>
               </div>
             </div>
@@ -901,10 +955,25 @@
         <span id="barCount">0/13 chunks</span>
       </div>
       <button type="button" class="btn btn-wa" id="barOrder" data-order tabindex="-1">
-        <span class="ai" data-ai="chat" data-theme="white"></span> Pedir
+        Elige tu celular
       </button>
     </div>
-
+    <dialog
+      class="chunkea-dialog"
+      id="confirmDesign"
+      aria-labelledby="confirmTitle"
+      aria-describedby="confirmText"
+    >
+      <form method="dialog">
+        <h3 id="confirmTitle"></h3>
+        <p id="confirmText"></p>
+        <div class="remove-options"></div>
+        <div class="dialog-actions">
+          <button class="btn btn-sm btn-outline" value="cancel" autofocus>Cancelar</button>
+          <button class="btn btn-sm btn-primary" id="confirmAction" value="accept"></button>
+        </div>
+      </form>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="confetti" id="confetti" aria-hidden="true"></div>
     <noscript><p class="noscript">Activa JavaScript para usar el armador de forros.</p></noscript>

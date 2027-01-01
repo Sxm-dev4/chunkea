@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import logoSvg from '../../assets/brand/chunkea-logo.svg?raw';
 import { fetchModel } from './modelFiles';
 import {
+  OTHER_PHONE,
   phoneColor,
   phoneLook,
   type FrameMetal,
@@ -355,6 +357,48 @@ function buildPhone(scene: THREE.Group, renderId: string): PhoneModel {
   return { group, dims: { W: size.x, H: size.y, backTop }, hitTargets: meshes, setColor: paint.setColor };
 }
 
+/** Referencia sin marca para celulares que no tienen un modelo propio. */
+function genericPhone(): PhoneModel {
+  const W = 0.78,
+    H = 1.56;
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new RoundedBoxGeometry(W, H, 0.1, 6, 0.05),
+    new THREE.MeshStandardMaterial({ color: 0xc7c2d9, metalness: 0.35, roughness: 0.4 }),
+  );
+  const dark = new THREE.MeshStandardMaterial({ color: 0x101326, metalness: 0.48, roughness: 0.22 });
+  const screen = new THREE.Mesh(new RoundedBoxGeometry(W - 0.035, H - 0.035, 0.025, 5, 0.012), dark);
+  screen.position.z = -0.044;
+  body.receiveShadow = true;
+  group.add(body, screen);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xb8b8c9, metalness: 0.85, roughness: 0.24 });
+  const lens = new THREE.CylinderGeometry(0.064, 0.064, 0.029, 48);
+  const glass = new THREE.CylinderGeometry(0.055, 0.055, 0.008, 48);
+  for (const y of [212, 310, 408]) {
+    const ring = new THREE.Mesh(lens, metal);
+    const center = new THREE.Mesh(glass, dark);
+    ring.rotation.x = center.rotation.x = Math.PI / 2;
+    ring.position.set(-0.264, ((640 - y) * H) / 1024, 0.064);
+    center.position.copy(ring.position);
+    center.position.z = 0.08;
+    ring.castShadow = true;
+    group.add(ring, center);
+  }
+  const flash = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.019, 0.019, 0.006, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfff6de }),
+  );
+  flash.rotation.x = Math.PI / 2;
+  flash.position.set(-0.157, 0.652, 0.052);
+  group.add(flash);
+  return {
+    group,
+    dims: { W, H, backTop: 0.05 + CHARM_REST_OFFSET },
+    hitTargets: group.children,
+    setColor: () => undefined,
+  };
+}
+
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<PhoneModel>>();
 
@@ -362,9 +406,12 @@ const cache = new Map<string, Promise<PhoneModel>>();
 export function loadPhone(renderId: string): Promise<PhoneModel> {
   const cached = cache.get(renderId);
   if (cached) return cached;
-  const loading = fetchModel(renderId)
-    .then((data) => loader.parseAsync(data, ''))
-    .then((gltf) => buildPhone(gltf.scene, renderId));
+  const loading =
+    renderId === OTHER_PHONE
+      ? Promise.resolve(genericPhone())
+      : fetchModel(renderId)
+          .then((data) => loader.parseAsync(data, ''))
+          .then((gltf) => buildPhone(gltf.scene, renderId));
   cache.set(renderId, loading);
   // Si falla la descarga, se puede volver a intentar
   loading.catch(() => cache.delete(renderId));

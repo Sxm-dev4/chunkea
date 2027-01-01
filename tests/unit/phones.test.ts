@@ -111,7 +111,7 @@ describe('PHONES', () => {
 
   it('usa un render genérico si no hay un iPhone elegido', () => {
     expect(renderIdFor(null, 'pequeno')).toBe(GENERIC_RENDER.pequeno);
-    expect(renderIdFor(OTHER_PHONE, 'grande')).toBe(GENERIC_RENDER.grande);
+    expect(renderIdFor(OTHER_PHONE, 'grande')).toBe(OTHER_PHONE);
     expect(renderIdFor('iphone-11', 'grande')).toBe('iphone-11');
     expect(getPhone(GENERIC_RENDER.pequeno)?.size).toBe('pequeno');
     expect(getPhone(GENERIC_RENDER.grande)?.size).toBe('grande');

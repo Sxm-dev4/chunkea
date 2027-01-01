@@ -1,3 +1,6 @@
+import { confirmDesign, changeSize } from './builder/confirm';
+import { mountSharing, designUrl } from './builder/share';
+import { formatCOP } from './builder/money';
 import { mountCharmTools } from './builder/charmTools';
 import { mountControls } from './builder/controls';
 import { buildOrderMessage, validateOrder, whatsappUrl } from './builder/order';
@@ -39,7 +42,6 @@ function mountDecorations(): void {
     card.type = 'button';
     card.className = 'inspo-card reveal';
     card.dataset.combo = String(i);
-    card.setAttribute('aria-label', `Cargar el combo ${combo.name} en el armador`);
     const photo = document.createElement('img');
     photo.className = 'inspo-photo';
     photo.src = comboPhoto(combo);
@@ -53,7 +55,10 @@ function mountDecorations(): void {
     title.textContent = combo.name;
     const desc = document.createElement('span');
     desc.textContent = `${combo.description} · ${PRODUCTS[combo.size].name.toLowerCase()}`;
-    card.append(title, desc);
+    const price = document.createElement('b');
+    price.textContent = combo.items.length + ' chunks · ' + formatCOP(PRODUCTS[combo.size].price);
+    card.setAttribute('aria-label', 'Cargar ' + combo.name + ', ' + price.textContent);
+    card.append(title, desc, price);
     grid.append(card);
   });
 }
@@ -81,15 +86,26 @@ function mountOrdering(store: BuilderStore, toast: (html: string) => void, confe
       toast(COPY.toast.noCharms);
       return;
     }
-    const url = whatsappUrl(buildOrderMessage(state));
+    const url = whatsappUrl(buildOrderMessage(state, designUrl(state)));
     burstConfetti(confetti, 36);
     toast(COPY.toast.opening);
     window.setTimeout(() => window.open(url, '_blank', 'noopener'), WHATSAPP_DELAY_MS);
   };
 
-  document
-    .querySelectorAll<HTMLButtonElement>('[data-order]')
-    .forEach((b) => b.addEventListener('click', order));
+  document.querySelectorAll<HTMLButtonElement>('[data-order]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const state = store.getState();
+      if (b.id !== 'barOrder' || !validateOrder(state)) {
+        order();
+        return;
+      }
+      const field = state.model ? requireEl('#search') : state.phoneId === OTHER_PHONE ? model : phone;
+      field.focus({ preventScroll: true });
+      const top =
+        requireEl('.stage-wrap').getBoundingClientRect().height + requireEl('header').offsetHeight + 12;
+      window.scrollBy({ top: field.getBoundingClientRect().top - top, behavior: scrollBehavior() });
+    }),
+  );
 }
 
 /** En móvil el resumen sustituye a la barra fija en cuanto entra en pantalla. */
@@ -178,26 +194,60 @@ export function initApp(): void {
     if (store.getState().charms.length >= store.product.maxCharms) toast(COPY.toast.fullSurprise);
     else store.surprise();
   });
-  requireEl('#btnClear').addEventListener('click', () => store.clear());
+  requireEl('#btnUndo').addEventListener('click', () => store.undo());
+  requireEl('#btnClear').addEventListener('click', async () => {
+    if (
+      await confirmDesign(
+        '¿Vaciar el forro?',
+        'Quitaremos todos los chunks. Conservarás el celular y su color.',
+        'Vaciar',
+      )
+    )
+      store.clear();
+  });
+  const zoom = requireEl('#zoomStage');
+  zoom.addEventListener('click', () => {
+    const expanded = stage.classList.toggle('expanded');
+    zoom.textContent = expanded ? 'Reducir' : 'Ampliar';
+    zoom.setAttribute('aria-expanded', String(expanded));
+  });
 
   // Combos de "Inspírate" y botones de la sección de precios: llevan al armador
   const builder = requireEl('#arma');
-  document.getElementById('inspoGrid')?.addEventListener('click', (e) => {
+  document.getElementById('inspoGrid')?.addEventListener('click', async (e) => {
     const card = (e.target as Element).closest<HTMLElement>('[data-combo]');
     const combo = card ? COMBOS[Number(card.dataset.combo)] : undefined;
     if (!combo) return;
-    store.loadCombo(combo);
+    const state = store.getState();
+    const limit = PRODUCTS[state.phoneId ? state.size : combo.size].maxCharms;
+    const count = Math.max(0, combo.items.length - limit);
+    const warning = state.charms.length ? 'Reemplazará tus chunks actuales. ' : '';
+    if (state.charms.length || count) {
+      const omitted = await confirmDesign(
+        '¿Cargar ' + combo.name + '?',
+        warning +
+          (count
+            ? 'En tu forro caben ' + limit + ' chunks. Elige ' + count + ' del combo para quitar.'
+            : 'Puedes recuperar tu diseño con Deshacer.'),
+        'Cargar',
+        count ? combo.items.map((id, uid) => ({ id, uid })) : [],
+        count,
+      );
+      if (!omitted) return;
+      store.loadCombo(combo, omitted);
+    } else store.loadCombo(combo);
     builder.scrollIntoView({ behavior: scrollBehavior() });
   });
   document.querySelectorAll<HTMLButtonElement>('[data-start]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      if (isSizeId(btn.dataset.start)) store.setSize(btn.dataset.start);
+    btn.addEventListener('click', async () => {
+      if (isSizeId(btn.dataset.start) && !(await changeSize(store, btn.dataset.start))) return;
       builder.scrollIntoView({ behavior: scrollBehavior() });
     }),
   );
 
   mountOrdering(store, toast, confetti);
   mountOrderBar();
+  mountSharing(store, toast);
   store.start();
 
   mountView3D({

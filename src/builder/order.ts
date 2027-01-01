@@ -13,7 +13,10 @@ export function validateOrder(state: Pick<BuilderState, 'model' | 'charms'>): Or
 }
 
 /** Arma el mensaje que llega a Chunkea (texto plano con negritas de WhatsApp). */
-export function buildOrderMessage(state: Pick<BuilderState, 'size' | 'model' | 'charms'>): string {
+export function buildOrderMessage(
+  state: Pick<BuilderState, 'size' | 'model' | 'charms'>,
+  designUrl?: string,
+): string {
   const product = PRODUCTS[state.size];
   const counts = new Map<string, number>();
   for (const charm of state.charms) counts.set(charm.id, (counts.get(charm.id) ?? 0) + 1);
@@ -36,6 +39,7 @@ export function buildOrderMessage(state: Pick<BuilderState, 'size' | 'model' | '
     '',
     `*Total:* ${formatCOP(product.price)} + envío`,
     '',
+    ...(designUrl ? ['*Mi diseño:*', designUrl, ''] : []),
     '¿Me confirman disponibilidad y el envío a mi ciudad?',
   ].join('\n');
 }

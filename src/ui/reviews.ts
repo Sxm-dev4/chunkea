@@ -135,6 +135,7 @@ function startAutoplay(
   let last: number | undefined;
   let visible = typeof IntersectionObserver === 'undefined';
   let focused = false;
+  let hovered = false;
   let touchedUntil = 0;
 
   const frame = (now: number): void => {
@@ -155,11 +156,20 @@ function startAutoplay(
   const sync = (): void => {
     stop();
     track.classList.toggle('is-auto', !mobile?.matches && !reduced?.matches);
-    if (reduced?.matches || !visible || focused || document.hidden) return;
+    if (reduced?.matches || !visible || hovered || focused || document.hidden) return;
     if (mobile?.matches) timer = window.setInterval(next, readingTime);
     else raf = window.requestAnimationFrame(frame);
   };
 
+  track.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'touch') return;
+    hovered = true;
+    sync();
+  });
+  track.addEventListener('pointerleave', () => {
+    hovered = false;
+    sync();
+  });
   track.addEventListener('focus', () => {
     focused = track.matches(':focus-visible');
     sync();

@@ -8,7 +8,7 @@
 }
 
 .builder-grid {
-  --stage-height: clamp(170px, 30vh, 300px);
+  --stage-height: clamp(154px, 23svh, 230px);
 
   display: grid;
   gap: 20px;
@@ -44,17 +44,28 @@
   border-radius: var(--r-lg);
 }
 
-/* En móvil la vista previa queda fija arriba; este espacio evita que tape el resumen al final. */
+.stage .zoom-stage {
+  display: none;
+}
+
 @media (max-width: 899px) {
-  .controls::after {
-    content: '';
-    display: block;
-    height: calc(var(--stage-height) + 40px);
-    margin-top: -16px;
-    pointer-events: none;
+  .stage .zoom-stage {
+    display: grid;
+    position: absolute;
+    z-index: 3;
+    top: 8px;
+    left: 8px;
+    background: var(--crema);
+    color: var(--tinta);
+    border: 2px solid var(--tinta);
+    box-shadow: 2px 2px 0 var(--tinta);
   }
 
-  .stage-hint {
+  .stage.expanded {
+    height: min(54svh, 100vw, 465px);
+  }
+
+  .stage-wrap .stage-hint {
     font-size: 0.74rem;
     margin-top: 6px;
   }
@@ -718,10 +729,6 @@
   margin-top: 14px;
 }
 
-.quick .btn {
-  padding-left: 6px;
-}
-
 /* ---------- Resumen del pedido: bloque oscuro que resalta sobre el armador claro ---------- */
 .summary {
   --li-accent: var(--amarillo);
@@ -748,6 +755,7 @@
 }
 
 .summary-sub {
+  overflow-wrap: anywhere;
   font-size: 0.86rem;
   color: var(--rosa);
 }
@@ -994,5 +1002,169 @@
   .charm-tool {
     min-width: 32px;
     height: 32px;
+  }
+}
+
+.catalog-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.catalog-search :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  padding: 9px 10px;
+  border: 1.5px solid var(--linea);
+  color: var(--tinta);
+  background: white;
+  border-radius: var(--r-sm);
+}
+
+.catalog-search select {
+  font-weight: 600;
+  background: var(--crema);
+}
+
+.catalog-results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--tinta-2);
+  font-size: 0.88rem;
+  min-height: 36px;
+}
+
+.catalog-results button {
+  color: var(--fucsia-d);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 6px;
+}
+
+.quick .btn {
+  flex: 1;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 8px;
+  gap: 4px;
+}
+
+.quick .btn:disabled,
+.design-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+.design-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.design-actions button {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 3px;
+  background: transparent;
+  border: 1px solid var(--rosa);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.design-actions button:enabled:hover {
+  background: var(--tinta-2);
+}
+
+.design-actions svg {
+  width: 18px;
+  stroke: currentcolor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@container (max-width: 410px) {
+  .quick {
+    gap: 6px;
+  }
+
+  .quick .ai-badge {
+    display: none;
+  }
+
+  .quick .btn {
+    font-size: 0.85rem;
+    padding-inline: 4px;
+  }
+
+  .catalog-search select {
+    padding-inline: 5px;
+    font-size: 0.9rem;
+  }
+
+  .design-actions button {
+    font-size: 0.89rem;
+  }
+}
+
+@container (max-width: 335px) {
+  .summary {
+    padding-inline: 12px;
+  }
+
+  .summary-title {
+    font-size: 1rem;
+  }
+
+  .summary-price {
+    font-size: 1.45rem;
+  }
+
+  .quick .btn {
+    font-size: 0.79rem;
+  }
+
+  .catalog-search {
+    grid-template-columns: minmax(0, 1fr) 46%;
+    gap: 4px;
+  }
+
+  .catalog-search input {
+    padding-inline: 6px;
+  }
+
+  .catalog-search select {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .stage.expanded {
+    padding-top: 44px;
+  }
+}
+
+@media (max-width: 400px) {
+  .order-bar .btn {
+    padding: 10px;
+    font-size: 0.9rem;
+    white-space: normal;
+    line-height: 1.1;
+  }
+
+  .order-bar-info {
+    white-space: nowrap;
   }
 }

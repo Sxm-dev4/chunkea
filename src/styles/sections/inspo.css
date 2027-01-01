@@ -75,3 +75,12 @@
   font-size: 0.8rem;
   color: var(--tinta);
 }
+
+.inspo-card b {
+  align-self: end;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 12px;
+}
