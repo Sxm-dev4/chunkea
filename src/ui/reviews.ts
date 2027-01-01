@@ -1,4 +1,5 @@
 import type { Review } from '../data/reviews';
+import { lineIcon } from '../icons/lineIcons';
 import { SPEED_PX_PER_SECOND } from './marquee';
 
 /** Pinta el carrusel de reseñas. Sin reseñas, la sección sigue oculta. */
@@ -36,8 +37,8 @@ export function mountReviews(
     if (track.scrollLeft < p * 0.5) track.scrollLeft += p;
     else if (track.scrollLeft >= p * 1.5) track.scrollLeft -= p;
   };
-  // Empieza en la primera reseña original
-  track.scrollLeft += period();
+  // La primera foto aparece completa, con una reseña a cada lado en escritorio.
+  track.scrollLeft = period() - (track.clientWidth - (cards[0]?.offsetWidth ?? 0)) / 2;
 
   let settle: number | undefined;
   track.addEventListener('scroll', () => {
@@ -56,7 +57,11 @@ export function mountReviews(
     if (p > 0 && pos >= p * 1.5) pos -= p;
     track.scrollLeft = pos;
   };
-  startAutoplay(section, track, drift);
+  const next = (): void => {
+    const step = period() / cards.length;
+    if (step > 0) track.scrollBy({ left: step, behavior: 'smooth' });
+  };
+  startAutoplay(section, track, drift, next);
 }
 
 function reviewCard(
@@ -67,6 +72,8 @@ function reviewCard(
 ): HTMLElement {
   const card = document.createElement('figure');
   card.className = 'review';
+  // Las copias del bucle conservan el color de la tarjeta original.
+  card.dataset.tone = String(i % 4);
   card.setAttribute('role', 'group');
   card.setAttribute('aria-roledescription', 'reseña');
   card.setAttribute('aria-label', `${i + 1} de ${total}`);
@@ -82,6 +89,12 @@ function reviewCard(
     img.width = 400;
     img.height = 400;
     card.append(img);
+  } else {
+    const accent = document.createElement('span');
+    accent.className = 'review-accent';
+    accent.setAttribute('aria-hidden', 'true');
+    accent.innerHTML = lineIcon('sparkle');
+    card.append(accent);
   }
 
   const quote = document.createElement('blockquote');
@@ -95,6 +108,7 @@ function reviewCard(
     const source = document.createElement('span');
     source.className = 'review-source';
     source.textContent = review.source;
+    source.insertAdjacentHTML('afterbegin', lineIcon('chat'));
     caption.append(source);
   }
 
@@ -105,18 +119,17 @@ function reviewCard(
 /** Tras deslizarlo con el dedo o el trackpad, espera esto antes de seguir solo. */
 const RESUME_AFTER_MS = 3000;
 
-/**
- * Desliza las reseñas sin parar a la misma velocidad que la cinta de arriba, también
- * con el ratón encima. Se detiene un rato cuando la persona lo desliza con el dedo,
- * mientras navega con el teclado por las reseñas, cuando la sección no está a la vista
- * o la pestaña está oculta, y no arranca si pidió reducir el movimiento.
- */
-function startAutoplay(section: HTMLElement, track: HTMLElement, drift: (dx: number) => void): void {
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  if (reduced) return;
-
-  // Mientras avanza solo, el scroll-snap lo frenaría en cada tarjeta
-  track.classList.add('is-auto');
+/** En móvil se lee una reseña a la vez. En escritorio se mantiene el avance continuo. */
+function startAutoplay(
+  section: HTMLElement,
+  track: HTMLElement,
+  drift: (dx: number) => void,
+  next: () => void,
+): void {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const mobile = window.matchMedia?.('(max-width: 699px)');
+  const readingTime = 6000;
+  let timer: number | undefined;
 
   let raf: number | undefined;
   let last: number | undefined;
@@ -133,35 +146,38 @@ function startAutoplay(section: HTMLElement, track: HTMLElement, drift: (dx: num
     raf = window.requestAnimationFrame(frame);
   };
   const stop = (): void => {
+    window.clearInterval(timer);
+    timer = undefined;
     if (raf !== undefined) window.cancelAnimationFrame(raf);
     raf = undefined;
     last = undefined;
   };
   const sync = (): void => {
-    const run = visible && !focused && !document.hidden;
-    if (run && raf === undefined) raf = window.requestAnimationFrame(frame);
-    if (!run) stop();
+    stop();
+    track.classList.toggle('is-auto', !mobile?.matches && !reduced?.matches);
+    if (reduced?.matches || !visible || focused || document.hidden) return;
+    if (mobile?.matches) timer = window.setInterval(next, readingTime);
+    else raf = window.requestAnimationFrame(frame);
   };
 
-  // Sólo el foco con teclado lo pausa (un clic con el ratón no debe dejarlo quieto)
-  section.addEventListener('focusin', (e) => {
-    if (!(e.target instanceof Element) || !e.target.matches(':focus-visible')) return;
-    focused = true;
+  track.addEventListener('focus', () => {
+    focused = track.matches(':focus-visible');
     sync();
   });
-  section.addEventListener('focusout', (e) => {
-    if (!section.contains(e.relatedTarget as Node | null)) {
-      focused = false;
-      sync();
-    }
+  track.addEventListener('blur', () => {
+    focused = false;
+    sync();
   });
   // Con el dedo o el trackpad: deja de avanzar un rato después de que la persona desliza
   const pause = (): void => {
     touchedUntil = Date.now() + RESUME_AFTER_MS;
+    if (mobile?.matches) sync();
   };
   track.addEventListener('pointerdown', pause);
   track.addEventListener('wheel', pause, { passive: true });
   document.addEventListener('visibilitychange', sync);
+  reduced?.addEventListener('change', sync);
+  mobile?.addEventListener('change', sync);
 
   if (!visible) {
     new IntersectionObserver(

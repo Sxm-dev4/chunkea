@@ -56,6 +56,17 @@ describe('buildOrderMessage', () => {
     expect(both).toContain('• Cruz (dorado, pequeño)');
   });
 
+  it('separa las variantes elegidas sin volver a pedir el color', () => {
+    const variants = buildOrderMessage({
+      size: 'grande',
+      model: 'iPhone 15',
+      charms: [charm(1, 'color-pato-rosa'), charm(2, 'color-pato-lila'), charm(3, 'color-pato-rosa')],
+    });
+    expect(variants).toContain('• Pato rosa cristal (colorido, pequeño) x2');
+    expect(variants).toContain('• Pato lila cristal (colorido, pequeño)');
+    expect(variants).not.toContain('color a confirmar');
+  });
+
   it('pide confirmar el color o la inicial cuando hay que elegirlos', () => {
     const notes = buildOrderMessage({
       size: 'pequeno',

@@ -3,91 +3,174 @@
   border-block: 2px solid var(--tinta);
 }
 
+.reviews > .container {
+  max-width: none;
+  padding: 0;
+}
+
+.reviews .section-head {
+  margin-bottom: 18px;
+}
+
 .reviews-carousel {
   position: relative;
 }
 
-/* Carrusel con scroll-snap: se desliza con el dedo y avanza solo */
+/* Los extremos se funden con el fondo, sin recortar el texto de la tarjeta central. */
 .reviews-track {
+  --edge: min(9vw, 150px);
+
   display: grid;
-  grid-auto-columns: min(82%, 320px);
+  grid-auto-columns: clamp(310px, 25vw, 370px);
   grid-auto-flow: column;
-  gap: 16px;
-  padding: 6px 4px 14px;
+  gap: 24px;
+  padding: 20px 0 26px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--edge),
+    #000 calc(100% - var(--edge)),
+    transparent
+  );
 }
 
-/* Mientras avanza solo (sin reducir movimiento) se desliza continuo, sin encajar en tarjetas */
 .reviews-track.is-auto {
   scroll-snap-type: none;
 }
 
-/* Sin barra: se desliza con el dedo y avanza solo */
 .reviews-track::-webkit-scrollbar {
   display: none;
 }
 
 .reviews-track:focus-visible {
-  outline-offset: 6px;
+  outline-offset: -4px;
 }
 
 .review {
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-height: 430px;
   margin: 0;
-  overflow: hidden;
+  padding: 28px 24px 24px;
   background: #fff;
   border: 2px solid var(--tinta);
-  border-radius: var(--r);
-  box-shadow: var(--shadow-pop);
-  scroll-snap-align: start;
+  border-radius: var(--r-lg);
+  box-shadow: 4px 5px 0 var(--tinta);
+  scroll-snap-align: center;
 }
 
+.review[data-tone='1'] {
+  background: var(--amarillo-2);
+  transform: rotate(-1.5deg);
+}
+
+.review[data-tone='3'] {
+  background: var(--lila);
+  transform: rotate(1.5deg);
+}
+
+/* Fotos de clientes enmarcadas como una instantánea. */
 .review-photo {
   width: 100%;
   height: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border-bottom: 2px solid var(--tinta);
+  border: 2px solid var(--tinta);
+  border-radius: 15px;
+}
+
+.review:has(.review-photo)::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  background: color-mix(in srgb, var(--amarillo) 82%, transparent);
+  transform: translateX(-50%) rotate(-6deg);
+  clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%);
+}
+
+.review-accent {
+  --li-accent: var(--fucsia);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 40px;
+  font-size: 1.7rem;
+}
+
+.review-accent::before {
+  content: '“';
+  height: 0.6em;
+  font-size: 4.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--fucsia);
 }
 
 .review-text {
   flex: 1;
+  display: flex;
+  align-items: center;
   margin: 0;
-  padding: 16px 18px 8px;
-  font-size: 0.98rem;
+  padding: 20px 0 24px;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--tinta);
+  text-wrap: pretty;
 }
 
-.review-text::before {
-  content: '“';
-  display: block;
-  height: 0.6em;
-  font-weight: 800;
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--fucsia);
+.review-photo + .review-text {
+  font-size: 1.1rem;
 }
 
 .review-name {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 0 18px 16px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--linea);
   font-weight: 700;
-  color: var(--fucsia-d);
 }
 
 .review-source {
+  --li-accent: var(--fucsia);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin-left: auto;
-  padding: 2px 10px;
+  font-size: 0.82rem;
   font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--tinta);
-  background: var(--amarillo);
-  border-radius: 99px;
+}
+
+.review-source .ico {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 699px) {
+  .reviews-track {
+    --edge: 6vw;
+
+    grid-auto-columns: min(84%, 370px);
+    gap: 18px;
+  }
+
+  .review {
+    min-height: 390px;
+    padding: 24px 18px 20px;
+  }
+
+  .review-text {
+    padding: 18px 0 20px;
+    font-size: 1.15rem;
+  }
 }

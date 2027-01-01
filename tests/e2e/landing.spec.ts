@@ -5,7 +5,7 @@ test.describe('Landing', () => {
   test('carga con SEO básico y sin errores', async ({ page, problems }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Chunkea/);
-    await expect(page.locator('h1')).toContainText('no chunkear');
+    await expect(page.locator('h1')).toHaveText('TU ESTILO, TU IDEA, TU CHUNKEA');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https:\/\//);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og-image\.png$/);
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1);
@@ -18,6 +18,13 @@ test.describe('Landing', () => {
     await page.goto('/');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('la portada muestra el acceso al armador en la primera pantalla', async ({ page, isMobile }) => {
+    await page.setViewportSize(isMobile ? { width: 375, height: 667 } : { width: 1024, height: 768 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.hero-ctas .btn-primary')).toBeInViewport({ ratio: 1 });
   });
 
   test('no tiene problemas de accesibilidad graves', async ({ page }) => {
@@ -147,6 +154,33 @@ test.describe('Armador', () => {
     await expect(page.locator('.filter[data-cat="dorados"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.pick-wrap:not([hidden])')).toHaveCount(48);
     await expect(page.locator('.pick-wrap:not([hidden])[data-cat="dorados"]')).toHaveCount(48);
+  });
+
+  test('los filtros caben sin desplazamiento lateral', async ({ page, isMobile }) => {
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of isMobile ? [320, 360, 390, 430] : [900, 1024, 1366]) {
+      await page.setViewportSize({ width, height: 768 });
+      const overflow = await page
+        .locator('.filters')
+        .evaluateAll((groups) => groups.map((group) => group.scrollWidth - group.clientWidth));
+      expect(overflow, `Filtros a ${width}px`).toEqual([0, 0]);
+    }
+  });
+
+  test('en móvil la barra de pedido deja paso al resumen y vuelve al subir', async ({ page, isMobile }) => {
+    test.skip(!isMobile);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const bar = page.locator('#orderBar');
+    const filters = page.locator('.filters').first();
+    await filters.scrollIntoViewIfNeeded();
+    await expect(bar).toBeInViewport();
+    await page.locator('#summary').scrollIntoViewIfNeeded();
+    await expect(bar).not.toBeInViewport();
+    await expect(bar).toHaveAttribute('inert', '');
+    await expect(page.locator('#btnOrder')).toBeInViewport({ ratio: 1 });
+    await filters.scrollIntoViewIfNeeded();
+    await expect(bar).toBeInViewport();
+    await expect(bar).not.toHaveAttribute('inert');
   });
 
   test('recuerda el diseño al recargar', async ({ page }) => {

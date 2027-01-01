@@ -30,7 +30,7 @@
   text-wrap: balance;
 }
 
-/* «no chunkear»: un trazo de resaltador amarillo que se dibuja al cargar la página */
+/* Resaltado de la última línea del título. */
 .wiggle-word {
   position: relative;
   z-index: 0;
